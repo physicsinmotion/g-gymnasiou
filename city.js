@@ -76,6 +76,15 @@ const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
 .cmo button[disabled]{opacity:.4}
 .cmf{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4}.cmf.ok{background:#b6ff5a22;border:1.5px solid var(--ok)}.cmf.bad{background:#ff5ca81c;border:1.5px solid var(--glow)}
 #cm .btn{width:100%}
+.ui-c .cyh>button{background:none;border:0;border-style:solid;border-width:10px 13px 15px;border-image:url(ui/c_blue.png) 40 48 60 48 fill/10px 13px 15px stretch;color:#fff;text-shadow:0 1px 0 #0007;padding:3px 6px;backdrop-filter:none;border-radius:0}
+.ui-c .cya button{background:none;border:0;border-style:solid;border-width:12px 16px 18px;border-image:url(ui/c_yellow.png) 40 48 60 48 fill/12px 16px 18px stretch;color:#3a2a00;text-shadow:0 1px 0 #fff8;padding:6px 6px;box-shadow:none;border-radius:0}
+.ui-c #cmu{background:none!important;border:0!important;border-style:solid!important;border-width:10px 10px 14px!important;border-image:url(ui/c_round.png) 40 40 56 40 fill/10px 10px 14px stretch!important;padding:2px 4px!important;border-radius:0!important}
+.ui-c #cm .btn.primary,.ui-c #ctk button{background:none;border:0;border-style:solid;border-width:10px 14px 16px;border-image:url(ui/c_green.png) 40 48 60 48 fill/10px 14px 16px stretch;color:#fff;text-shadow:0 1px 0 #0007;border-radius:0}
+.ui-c #ctk button{border-image-source:url(ui/c_yellow.png);color:#3a2a00;text-shadow:none}
+.ui-sp #cmu{background:none!important;border:0!important;border-style:solid!important;border-width:14px 12px 12px!important;border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch!important;color:#16202e;padding:2px 6px!important;border-radius:0!important}
+.ui-sp .cyh>button{background:none;border:0;border-style:solid;border-width:14px 12px 12px;border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch;color:#16202e;text-shadow:none;padding:2px 6px;backdrop-filter:none;border-radius:0}
+.ui-sp .cya button{padding-top:20px!important;background:none;border:0;border-style:solid;border-width:18px 14px 14px;border-image:url(ui/sp_large.png) 56 44 44 44 fill/18px 14px 14px stretch;color:#16202e;text-shadow:none;padding:6px 6px;box-shadow:none;border-radius:0}
+.ui-sp #cm .btn.primary,.ui-sp #ctk button{background:none;border:0;border-style:solid;border-width:14px 12px 12px;border-image:url(ui/sp_notch.png) 48 44 44 44 fill/14px 12px 12px stretch;color:#16202e;border-radius:0}
 `;document.head.appendChild(s)})();
 /* ---------- 3D πόλη ---------- */
 let C=null;
@@ -86,7 +95,7 @@ function cityOpen(world){
  cityClose();const SP=world==="space",T=RB3.T,c=get(),got=grants(c);put(c);
  if(SP){PZ.thm=PZ_LATER.thm;PZ.fld=PZ_LATER.fld}else{delete PZ.thm;delete PZ.fld}
  const SPOS={thm:[-34,-40],fld:[34,-40]},D2=DIST.filter(d=>SP?LATER[d[0]]:!LATER[d[0]]).map(d=>SP?[d[0],d[1],d[2],SPOS[d[0]][0],SPOS[d[0]][1]]:d);
- const root=document.createElement("div");root.id="cityv";root.innerHTML=`<div class="cyl" id="cld">${SP?"Φορτώνει ο Διαστημικός Σταθμός…":"Φορτώνει η Ηλεκτρούπολη…"}</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="560" height="224"></canvas>⚡ ${SP?"Ενεργές μονάδες":"Φωτισμένα σπίτια"} <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
+ const root=document.createElement("div");root.id="cityv";root.className=SP?"ui-sp":"ui-c";root.innerHTML=`<div class="cyl" id="cld">${SP?"Φορτώνει ο Διαστημικός Σταθμός…":"Φορτώνει η Ηλεκτρούπολη…"}</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="560" height="224"></canvas>⚡ ${SP?"Ενεργές μονάδες":"Φωτισμένα σπίτια"} <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
  document.body.appendChild(root);
  const cv=root.querySelector("canvas.cyc");let R;
  try{R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false});}catch(e){cityClose();alert("Δεν μπόρεσε να ξεκινήσει το 3D.");return}
@@ -248,11 +257,11 @@ function cityOpen(world){
  const jend=e=>{if(e.pointerId===jid){jid=null;jy.x=jy.y=0;knob.style.transform=""}};base.onpointerup=jend;base.onpointercancel=jend;
  /* αλληλεπίδραση */
  let near=null;const cac=root.querySelector("#cac"),cgo=root.querySelector("#cgo"),chn=root.querySelector("#chn");
- root.querySelector("#cbk").onclick=()=>{cityClose();home()};
+ root.querySelector("#cbk").onclick=()=>{snd("tap",.5);cityClose();home()};
  root.querySelector("#ckit").onclick=()=>{snd("tap",.5);kitSheet()};
  {const mb=document.createElement("button");mb.id="cmu";mb.textContent=SMUTE?"🔇":"🔊";mb.style.cssText="position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:4;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;border-radius:14px;padding:8px 11px;font-size:16px";mb.onclick=()=>{SMUTE=!SMUTE;try{localStorage.setItem("pimMute",SMUTE?"1":"0")}catch(e){}mb.textContent=SMUTE?"🔇":"🔊";if(AMB)AMB.m.gain.value=SMUTE?0:1;snd("tap",.5)};root.appendChild(mb)}
  root.addEventListener("pointerdown",()=>{try{if(!AMB)AMB=mkAmb(SP);else if(AMB.AC.state==="suspended")AMB.AC.resume()}catch(e){}},true);
- cgo.onclick=()=>{if(near&&near.pad){if(near.travel){cityClose();cityOpen("space");return}if(near.ok&&!C.launching){C.launching={t:0};snd("boom",.8);setTimeout(()=>snd("launch",.8),900);C.nk=null;cac.style.display="none"}return}if(near&&near.ok){if(near.H.npc)talk(near.H);else mission(near.H)}};
+ cgo.onclick=()=>{snd("tap",.5);if(near&&near.pad){if(near.travel){cityClose();cityOpen("space");return}if(near.ok&&!C.launching){C.launching={t:0};snd("boom",.8);setTimeout(()=>snd("launch",.8),900);C.nk=null;cac.style.display="none"}return}if(near&&near.ok){if(near.H.npc)talk(near.H);else mission(near.H)}};
  /* χάρτης πάνω: ξεκλειδώνεται σιγά σιγά */
 const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
  const SHORT={bol:"Κεφ.1 Φορτίο",okk:"Κεφ.2 Ρεύμα",krou:"Κεφ.2 Ωμ",aer:"Κεφ.3 Ισχύς",thm:"Κεφ.4 Ταλαντώσεις",fld:"Κεφ.5 Κύματα"};
@@ -386,7 +395,7 @@ function mission(H){const m=H.m||PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
  (C&&C.root||document.body).appendChild(d);const cvm=d.querySelector("#cvm"),fb=d.querySelector("#cmfb"),go=d.querySelector("#cmgo");
  const redraw=(state,ch)=>{if(m.k==="mc")drawMC(cvm,m,state==="sel"?ch:(state==="ok"?m.opts.findIndex(o=>o[1]):null));else if(m.k==="conn"){cvm.style.display="none";const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser",state==="ser"?"dim":"off");drawConn(p,"par",state==="par"?"ok":"off")}else if(m.k==="fuse")drawFuse(cvm,m,ch,state);else draw(cvm,m,state,ch)};
  redraw("off",null);if(m.k==="mc")redraw("sel",null);if(m.k==="conn"){const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser","off");drawConn(p,"par","off")}
- d.querySelectorAll(".cmo button").forEach(b=>b.onclick=()=>{if(done)return;sel=b.dataset.o;d.querySelectorAll(".cmo button").forEach(x=>x.classList.toggle("on",x===b));go.disabled=false;fb.innerHTML="";if(m.k==="mc")redraw("sel",+sel);else if(m.k!=="conn")redraw("off",+sel)});
+ d.querySelectorAll(".cmo button").forEach(b=>b.onclick=()=>{if(done)return;snd("sw",.5);sel=b.dataset.o;d.querySelectorAll(".cmo button").forEach(x=>x.classList.toggle("on",x===b));go.disabled=false;fb.innerHTML="";if(m.k==="mc")redraw("sel",+sel);else if(m.k!=="conn")redraw("off",+sel)});
  d.querySelector("#cmx").onclick=()=>d.remove();
  go.onclick=()=>{if(done||sel==null)return;let state,msg,ok=false;
   if(m.k==="mc"){const o=m.opts[+sel];ok=!!o[1];msg=ok?m.why:"Δεν είναι σωστό. "+m.why;state="sel"}
