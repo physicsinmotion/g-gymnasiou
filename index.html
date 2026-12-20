@@ -614,13 +614,13 @@ var done=false,go=function(){if(done)return;done=true;e.classList.add("out");set
 e.addEventListener("pointerdown",go);setTimeout(go,(f&&!rm)?2600:900);})()</script>
 <footer class="cr"><span>Created &amp; developed by <b>Spiros Voikopoulos</b> · 2026</span></footer>
 <link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
-<script src="questions.js"></script>
+<script src="questions.js"></script><script src="lab.js"></script>
 <script>
 const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="",RESULTS_KEY="pimD-2026",APPV="pimD-v2";
+const RESULTS_URL="",RESULTS_KEY="pimD-2026",APPV="pimD-v3";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimD: για να μη μπλέκονται */
 const SKP="pimD:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1268,7 +1268,7 @@ function home(){applyFs();try{unlSync()}catch(e){}try{qeSync()}catch(e){}clearS(
   $.innerHTML=`<div class="livewrap"><div id="live" class="livebar" style="display:none"></div></div><div class="hero gh" id="hero"><canvas id="hcv"></canvas><span class="car svgc hbk${carSel().a.indexOf("wings")>=0?" fly":""}" id="hcar">${CAR(carC(),1)}</span><div class="hsw" id="hsw"></div><div class="hrd" id="hrd"></div><div class="hbt" id="hbt"></div></div>${mascotBubble(newb,nx)}
    <div class="brand">Physics in Motion <span>· Γ΄ Γυμνασίου</span></div><div class="top"><h1>Γεια, ${esc(voc(P.name))}!</h1><div class="xpg"><div class="xp">${xp} XP</div><button class="gb" id="mn" aria-label="Μενού">⋯${mc?"<i></i>":""}</button></div></div>${chTitleHtml()}${instCard()}
    ${newb?"":`<div class="rank"><span>${rk}</span><div class="pbar"><i style="width:${got/tot*100}%"></i></div><small>${got}/${tot} ★</small></div>`}${newb?firstCard()+dailyPanel():homeMain(nx)}${newb?"":(nqFind()?"":pushBanner())}`+
-  (newb?"":homeTwo()+`<div class="hms">Ενότητες</div>`)+
+  (newb?"":homeTwo()+`<button class="chb" id="lab" style="background:linear-gradient(135deg,#0d4a45,#1fbfa8);margin:0 0 12px"><span style="font-size:28px">🔬</span><div><b>Εργαστήριο του Βολτ</b><small>Χτίσε κυκλώματα και δοκίμασε πειράματα</small></div></button><div class="hms">Ενότητες</div>`)+
   `<div class="tgrid${newb?"":" hsl"}">`+LEVELS.map((l,i)=>{const r=pr[l.id],lk=!unitOpen(l.id);return `<button class="tile${PHOTOS.includes(l.id)?" pho":""}${i===nx?" nx":""}${lk?" lkd":""}" ${lk?"disabled":`data-i="${i}"`} style="--g:linear-gradient(135deg,${WORLDS[l.id].g});--i:${i};--p:url(img/${l.id}.webp)"><span class="tw">${ICONS[l.id]}</span><span class="ts">${lk?"🔒":stars(r?r.stars:0)}</span><span class="tb"><b>${esc(l.title)}</b><small>${lk?"Σύντομα":i===nx?"▶ "+(got?"Συνέχισε":"Ξεκίνα"):(r?"Καλύτερο "+r.best+"/20":"Νέο")}</small></span></button>`}).join("")+`</div>`+
   (newb?"":`<i data-bar="hm" style="display:none"></i>`);
   document.body.classList.toggle("hb",!newb);
@@ -1281,7 +1281,7 @@ function home(){applyFs();try{unlSync()}catch(e){}try{qeSync()}catch(e){}clearS(
   {const wl=()=>{if(P&&!st.get("tour:"+P.code,0)&&!st.get("ob2:"+P.code,0)&&(!newb||st.get("ftd:"+P.code,0)))obStart()};
    if((isIos()&&!isStd()&&!st.get("ios:seen",0))||location.hash==="#ios")showIosHint(0,wl);else wl()}
   if($$("ch"))$$("ch").onclick=()=>enter($$("ch"),"linear-gradient(135deg,#8a2f5c,#e0679a)",chOpen()?chalScreen:chalSoon);if($$("ms2"))$$("ms2").onclick=()=>enter($$("ms2"),"linear-gradient(135deg,#12544e,#27c4a8)",practice);
-  if($$("mn"))$$("mn").onclick=moreSheet;mascotBind();heroInit();
+  if($$("mn"))$$("mn").onclick=moreSheet;if($$("lab"))$$("lab").onclick=()=>labOpen();mascotBind();heroInit();
   if($$("mno"))$$("mno").onclick=()=>{mdisHide(MS.key);const p=mascotPick(MS.nb,MS.nx);MS.key=p.key;MS.btnOn=!!p.btn;MS.lines[0]=p.m;MS.i=0;const c=$$("cmg");if(c){c.style.display=p.btn?"":"none";if(p.btn){c.textContent=p.btn;c.dataset.a=p.act}}if(!p.key)$$("mno").style.display="none";if(!p.btn){const bd=document.querySelector(".dvb");if(bd)bd.remove()}mascotSay(p.m)};
   if($$("cmg"))$$("cmg").onclick=()=>{const a=$$("cmg").dataset.a;if(a==="dv"){AVT="dr";avatarSheet(home)}else if(a==="dr")dailyRound();else if(a==="ms")practice();else if(a==="go")$$("go")?$$("go").click():enter($$("cmg"),UG(LEVELS[nx].id),()=>SUBS[LEVELS[nx].id]?kinMenu(LEVELS[nx].id):start(LEVELS[nx],null))};
 }
