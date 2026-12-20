@@ -1,0 +1,14 @@
+{
+  "name": "Physics in Motion Γ΄ Γυμνασίου",
+  "short_name": "PiM Γ΄Γ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#062b2a",
+  "theme_color": "#062b2a",
+  "lang": "el",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
