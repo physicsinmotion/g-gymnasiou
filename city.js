@@ -49,6 +49,9 @@ const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
 .cyh button,.cyh .cyb{pointer-events:auto;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;font-weight:700;border-radius:14px;padding:9px 13px;backdrop-filter:blur(4px)}
 .cyh .cyb{flex:1;text-align:center;font-size:13px;padding:7px 10px}
 .cyh .cyb i{display:block;height:6px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}.cyh .cyb i b{display:block;height:100%;background:linear-gradient(90deg,#ff5ca8,#ffe27a);width:0}
+#cmap{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 5px;border-radius:9px}
+.cyrot{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:5;background:#ffe27a;color:#2a0b1a;font-weight:800;font-size:13px;border-radius:12px;padding:8px 12px;display:none;pointer-events:none}
+@media (orientation:landscape){.cyj{width:110px;height:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.cya{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:40%}.cyh .cyb{max-width:210px;margin:0 auto;padding:5px 8px;font-size:11px}#cmap{max-width:190px}.cyh .cyb i{margin-top:3px}#cm{max-width:720px;margin:0 auto}}
 .cyj{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;z-index:3;touch-action:none}
 .cyj i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fc4,#e0407f);box-shadow:0 4px 14px #0008}
 .cya{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:3;max-width:56%;display:none}
@@ -71,7 +74,7 @@ function labelTex(txt,col,w,h){const c=document.createElement("canvas");c.width=
 function cityOpen(){
  if(!(window.RB3&&RB3.ok)){alert("Η συσκευή σου δεν υποστηρίζει 3D (WebGL).");return}
  cityClose();const T=RB3.T,c=get(),got=grants(c);put(c);
- const root=document.createElement("div");root.id="cityv";root.innerHTML=`<div class="cyl" id="cld">Φορτώνει η Ηλεκτρούπολη…</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst">⚡ Φωτισμένα σπίτια <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
+ const root=document.createElement("div");root.id="cityv";root.innerHTML=`<div class="cyl" id="cld">Φορτώνει η Ηλεκτρούπολη…</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="560" height="224"></canvas>⚡ Φωτισμένα σπίτια <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
  document.body.appendChild(root);
  const cv=root.querySelector("canvas.cyc");let R;
  try{R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false});}catch(e){cityClose();alert("Δεν μπόρεσε να ξεκινήσει το 3D.");return}
@@ -136,6 +139,23 @@ function cityOpen(){
  root.querySelector("#cbk").onclick=()=>{cityClose();home()};
  root.querySelector("#ckit").onclick=()=>kitSheet();
  cgo.onclick=()=>{if(near&&near.ok)mission(near.H)};
+ /* χάρτης πάνω: ξεκλειδώνεται σιγά σιγά */
+ const mp=root.querySelector("#cmap"),mx=mp.getContext("2d");
+ const drawMap=()=>{const W=mp.width,Hh=mp.height,X=x=>(x+95)/190*W,Z=z=>(z+66)/132*Hh,c=get();
+  mx.clearRect(0,0,W,Hh);mx.fillStyle="#04141f";mx.fillRect(0,0,W,Hh);
+  mx.fillStyle="#2b3548";mx.fillRect(0,Z(-4),W,Z(4)-Z(-4));[-32,32].forEach(x=>mx.fillRect(X(x-4),0,X(x+4)-X(x-4),Hh));
+  DIST.forEach(d=>{const x0=X(d[3]-30),x1=X(d[3]+30),z0=Z(d[4]-22),z1=Z(d[4]+22),s=stars(d[0]);
+   const open=s>0||houses.some(H=>H.w===d[0]&&c.lit[H.id]);
+   mx.fillStyle=open?d[2]+"33":"#0a1018";mx.fillRect(x0,z0,x1-x0,z1-z0);mx.strokeStyle=open?d[2]:"#1d2a3a";mx.lineWidth=3;mx.strokeRect(x0,z0,x1-x0,z1-z0);
+   mx.textAlign="center";mx.textBaseline="middle";
+   if(!open){mx.fillStyle="#3b4a62";mx.font="700 34px system-ui";mx.fillText("🔒",(x0+x1)/2,(z0+z1)/2)}
+   else{mx.fillStyle="#fff";mx.font="700 17px system-ui";mx.fillText(d[1],(x0+x1)/2,z0+16);
+    houses.filter(H=>H.w===d[0]).forEach(H=>{const hx=X(H.g.position.x),hz=Z(H.g.position.z),on=c.lit[H.id],un=s>=H.k+1;mx.beginPath();mx.arc(hx,hz,9,0,7);if(on){mx.fillStyle="#ffe27a";mx.fill();mx.shadowColor="#ffe27a";mx.shadowBlur=12;mx.fill();mx.shadowBlur=0}else if(un){mx.strokeStyle="#fff";mx.lineWidth=3;mx.stroke()}else{mx.fillStyle="#3b4a62";mx.fill()}})}});
+  mx.beginPath();mx.arc(X(pl.x),Z(pl.z),9,0,7);mx.fillStyle="#ff5ca8";mx.fill();mx.lineWidth=3;mx.strokeStyle="#fff";mx.stroke()};
+ let mfc=0;
+ /* οριζόντιος προσανατολισμός */
+ const rt=root.querySelector("#crt");
+ try{const o=screen.orientation;(root.requestFullscreen?root.requestFullscreen():Promise.reject()).catch(()=>{}).then(()=>o&&o.lock&&o.lock("landscape")).catch(()=>{})}catch(e){}
  /* βρόχος */
  const ck=new T.Clock();let sx=0,sz=0;
  function frame(){if(!C||C.root!==root)return;requestAnimationFrame(frame);
@@ -147,7 +167,7 @@ function cityOpen(){
   solids.forEach(s=>{const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
   pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z));
   if(bot){bot.obj.position.set(pl.x,0,pl.z);bot.obj.rotation.y=pl.ry;bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
-  sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);cam.position.set(sx,19,sz+22);cam.lookAt(sx,0,sz-2);
+  sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h;cam.position.set(sx,ls?15:19,sz+(ls?17:22));cam.lookAt(sx,0,sz-2);
   /* κοντινό σπίτι */
   let best=null,bd=7.5;houses.forEach(H=>{const d=Math.hypot(pl.x-H.x,pl.z-H.z);if(d<bd){bd=d;best=H}});
   const c2=get(),kk=best?best.id+":"+(c2.lit[best.id]?1:0)+":"+stars(best.w):"";
@@ -157,12 +177,13 @@ function cityOpen(){
     else if(s<need){tx="🔒 Ο Βολτ δεν είναι έτοιμος";hn="Κέρδισε "+need+"★ στο κεφάλαιο «"+DIST.find(d=>d[0]===best.w)[1]+"» για να μάθει."}
     else{ok=true;tx="⚡ Άνοιξε τον γενικό";hn=PZ[best.w][best.k].t}
     near={H:best,ok};cgo.textContent=tx;cgo.disabled=!ok;cgo.style.opacity=ok?1:.55;chn.textContent=hn;cac.style.display="block"}}
+  rt.style.display=(w<h)?"block":"none";if(++mfc%8===1)drawMap();
   R.render(sc,cam)}
- C={root,R,kd,ku,nk:null,refresh:()=>{refresh();C.nk=null},fl};requestAnimationFrame(frame);
+ C={root,R,kd,ku,nk:null,refresh:()=>{refresh();C.nk=null;drawMap()},fl};requestAnimationFrame(frame);
  if(got.length)setTimeout(()=>{try{toast("🎒 Νέα εξαρτήματα στο κιτ: "+got.length)}catch(e){}},900);
  window.__city={pl,houses,get:()=>C};
 }
-function cityClose(){if(!C)return;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
+function cityClose(){if(!C)return;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- κιτ ---------- */
 function kitSheet(){const c=get(),ks=Object.keys(c.inv).filter(k=>c.inv[k]>0).sort();const d=document.createElement("div");d.id="cm";
