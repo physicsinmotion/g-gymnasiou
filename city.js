@@ -1,7 +1,7 @@
 /* Ηλεκτρούπολη: σκοτεινή πόλη που φωτίζεται. Ο Βολτ περπατά (joystick), ανοίγει τον γενικό κάθε σπιτιού και λύνει το κύκλωμα με τα εξαρτήματα του κιτ. */
 (function(){
 const fx=v=>String(+(+v).toFixed(2)).replace(".",",");
-const DIST=[["bol","Φορτίο & Coulomb","#ff5ca8",-62,-40],["okk","Ρεύμα & τάση","#b6ff5a",0,-40],["krou","Ωμ & κυκλώματα","#1fbfa8",62,-40],["aer","Ισχύς & ενέργεια","#ff8fc4",-62,40],["thm","Ταλαντώσεις","#8be3d4",0,40],["fld","Κύματα & ήχος","#e0407f",62,40]];
+const DIST=[["bol","Κεφ.1 Φορτίο & Coulomb","#ff5ca8",-62,-40],["okk","Κεφ.2 Ρεύμα & τάση","#b6ff5a",0,-40],["krou","Κεφ.2 Ωμ & κυκλώματα","#1fbfa8",62,-40],["aer","Κεφ.3 Ισχύς & ενέργεια","#ff8fc4",-62,40],["thm","Σύντομα: Ταλαντώσεις","#8be3d4",0,40],["fld","Σύντομα: Κύματα & ήχος","#e0407f",62,40]];
 /* ---------- αποστολές (3 σπίτια ανά κεφάλαιο με κυκλώματα) ---------- */
 const BAT=[1.5,3,4.5,6,9,12],RES=[5,6,10,12,15,20,24,30,50,100],FUS=[6,10,16,20,25];
 const PZ={
@@ -29,6 +29,8 @@ PZ.fld=[
  {k:"mc",sc:"thunder",t:"Σπίτι της Βάσως",story:"Η βροντή ακούστηκε 3 s μετά την αστραπή. Πόσο μακριά έπεσε ο κεραυνός; (ταχύτητα ήχου 340 m/s)",opts:[["113 m",0],["340 m",0],["1020 m",1],["3400 m",0]],why:"Το φως φτάνει σχεδόν αμέσως. Ο ήχος κάνει 3 s: s = υ·t = 340·3 = 1020 m."},
  {k:"mc",sc:"wave",t:"Σπίτι του Κώστα",story:"Ένα κύμα έχει συχνότητα 50 Hz και μήκος κύματος 2 m. Ποια είναι η ταχύτητά του;",opts:[["25 m/s",0],["52 m/s",0],["100 m/s",1],["200 m/s",0]],why:"Η θεμελιώδης εξίσωση της κυματικής: υ = λ·f = 2·50 = 100 m/s."},
  {k:"mc",sc:"echo",t:"Σπίτι της Λήδας",story:"Φωνάζεις μπροστά σε έναν τοίχο και ακούς την ηχώ μετά από 0,5 s. Πόσο απέχει ο τοίχος; (υ = 340 m/s)",opts:[["42,5 m",0],["85 m",1],["170 m",0],["340 m",0]],why:"Ο ήχος πηγαίνει και γυρίζει: 2s = υ·t = 340·0,5 = 170 m, άρα s = 85 m."}];
+/* Κεφ.4-5 ανήκουν στον επόμενο κόσμο (διαστημικός σταθμός): οι αποστολές μένουν για εκεί */
+const LATER={thm:1,fld:1},PZ_LATER={thm:PZ.thm,fld:PZ.fld};delete PZ.thm;delete PZ.fld;
 /* ---------- αποθήκευση ---------- */
 const key=()=>"city:"+P.code;
 const get=()=>{const c=st.get(key(),null)||{};c.lit=c.lit||{};c.inv=c.inv||{};c.seen=c.seen||{};if(!c.init){c.init=1;["b3","b6","b9","r10","r20","r30","f10","f16","w"].forEach(k=>c.inv[k]=(c.inv[k]||0)+(k==="w"?2:1))}return c};
@@ -156,11 +158,11 @@ function cityOpen(){
   mx.clearRect(0,0,W,Hh);mx.fillStyle="#04141f";mx.fillRect(0,0,W,Hh);
   mx.fillStyle="#2b3548";mx.fillRect(0,Z(-4),W,Z(4)-Z(-4));[-32,32].forEach(x=>mx.fillRect(X(x-4),0,X(x+4)-X(x-4),Hh));
   DIST.forEach(d=>{const x0=X(d[3]-30),x1=X(d[3]+30),z0=Z(d[4]-22),z1=Z(d[4]+22),s=stars(d[0]);
-   const open=s>0||houses.some(H=>H.w===d[0]&&c.lit[H.id]);
+   const open=!LATER[d[0]]&&(s>0||houses.some(H=>H.w===d[0]&&c.lit[H.id]));
    mx.fillStyle=open?d[2]+"33":"#0a1018";mx.fillRect(x0,z0,x1-x0,z1-z0);mx.strokeStyle=open?d[2]:"#1d2a3a";mx.lineWidth=3;mx.strokeRect(x0,z0,x1-x0,z1-z0);
    mx.textAlign="center";mx.textBaseline="middle";
-   if(!open){mx.fillStyle="#3b4a62";mx.font="700 34px system-ui";mx.fillText("🔒",(x0+x1)/2,(z0+z1)/2)}
-   else{mx.fillStyle="#fff";mx.font="700 17px system-ui";mx.fillText(d[1],(x0+x1)/2,z0+16);
+   if(!open){mx.fillStyle="#3b4a62";mx.font="700 34px system-ui";mx.fillText(LATER[d[0]]?"🚧":"🔒",(x0+x1)/2,(z0+z1)/2)}
+   else{mx.fillStyle="#fff";mx.font="700 13px system-ui";mx.fillText(d[1],(x0+x1)/2,z0+16);
     houses.filter(H=>H.w===d[0]).forEach(H=>{const hx=X(H.g.position.x),hz=Z(H.g.position.z),on=c.lit[H.id],un=s>=H.k+1;mx.beginPath();mx.arc(hx,hz,9,0,7);if(on){mx.fillStyle="#ffe27a";mx.fill();mx.shadowColor="#ffe27a";mx.shadowBlur=12;mx.fill();mx.shadowBlur=0}else if(un){mx.strokeStyle="#fff";mx.lineWidth=3;mx.stroke()}else{mx.fillStyle="#3b4a62";mx.fill()}})}});
   mx.font="26px system-ui";mx.textAlign="center";mx.textBaseline="middle";mx.fillText(c.launched?"✨":"🚀",X(PAD[0]),Z(PAD[1]));
   mx.beginPath();mx.arc(X(pl.x),Z(pl.z),9,0,7);mx.fillStyle="#ff5ca8";mx.fill();mx.lineWidth=3;mx.strokeStyle="#fff";mx.stroke()};
