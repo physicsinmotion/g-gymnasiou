@@ -187,7 +187,7 @@ function cityOpen(world){
   const zz=top?-14:14,sg=top?1:-1;
   for(let k=0;k<2;k++){const gx=d[3]+(k-.5)*17;
    if(SP){[["station/container-wide",6,-1.8],["station/pipe",9,1.6],["station/container-tall",6,3]].forEach(([p,sz,dx],q)=>{kput(p,gx+dx,zz-1+q*1.5-(q===1?2:0),rnd()*.6-.3,sz);solids.push([gx+dx,zz,2.2])});kput("station/structure-barrier",gx,zz+4.5,0,4)}
-   else if(k!==0){kput("sub/tree-large",gx-1.8,zz-1+rnd()*3,rnd()*6,8+rnd()*2);kput("sub/tree-small",gx+2,zz+1+rnd()*2,rnd()*6,8);[-2.2,2.2].forEach(dx=>kput("sub/fence-low",gx+dx,zz+sg*5.2,0,7));solids.push([gx-1.8,zz,1.2],[gx+2,zz+1,1.2])}}
+   else if(k!==0){kput("sub/tree-large",gx-1.8,zz-1+rnd()*3,rnd()*6,8+rnd()*2);kput("sub/tree-small",gx+2,zz+1+rnd()*2,rnd()*6,8);[-2.2,2.2].forEach(dx=>{kput("sub/fence-low",gx+dx,zz+sg*5.2,0,7);solids.push([gx+dx,zz+sg*5.2,1.2,1.3])});solids.push([gx-1.8,zz,1.2],[gx+2,zz+1,1.2])}}
   if(!SP)for(let k=0;k<3;k++){const hx=d[3]+(k-1)*17;kput("sub/tree-small",hx-3.6,zz-sg*7,rnd()*6,8);kput("sub/tree-large",hx+3.6,zz-sg*8,rnd()*6,8.5);kput("sub/planter",hx+1,zz+sg*4.8,0,6);kput("sub/path-stones-short",hx-.9,zz+sg*6.4,0,6)}
 });
 
@@ -204,8 +204,8 @@ function cityOpen(world){
   kput("ind/windmill",-96,-17,.5,5);solids.push([-96,-17,3]);
   [[-99,-4],[-93.5,-6],[-100,-9],[-88,-3.5]].forEach(([x,z])=>{add(new T.CylinderGeometry(1.5,1.7,2,10),M(0xcfa94a,1),x,1,z);add(new T.ConeGeometry(1.7,1.4,10),M(0xb9923a,1),x,2.7,z);solids.push([x,z,1.6])});
   [[-89,-14],[-89,-20]].forEach(([x,z])=>{add(new T.BoxGeometry(5,.4,3.8),M(0x4a3626,1),x,.2,z);for(let r=0;r<4;r++)add(new T.BoxGeometry(4.6,.35,.5),M(0x4f9a3f,1),x,.55,z-1.35+r*.9)});
-  {const wl=new T.Group();add(new T.CylinderGeometry(1.3,1.4,1.1,12),M(0x8d8f96,.9),0,.55,0,wl);add(new T.CylinderGeometry(.9,.9,.12,12),M(0x1b3a52,.2),0,1.02,0,wl);[-1,1].forEach(d=>add(new T.BoxGeometry(.2,2.4,.2),wood,d*1.1,2.2,0,wl));const rf=add(new T.ConeGeometry(2,1.1,4),M(0x7a3b2e,.9),0,3.9,0,wl);rf.rotation.y=Math.PI/4;wl.position.set(-53.5,0,-4.5);sc.add(wl);solids.push([-53.5,-4.5,1.6])}
-  for(let x=-104;x<=-38;x+=4.4)if(Math.abs(x+62)>2.6)kput("sub/fence-low",x,3.9,0,7);
+  {const wl=new T.Group();add(new T.CylinderGeometry(1.3,1.4,1.1,12),M(0x8d8f96,.9),0,.55,0,wl);add(new T.CylinderGeometry(.9,.9,.12,12),M(0x1b3a52,.2),0,1.02,0,wl);[-1,1].forEach(d=>add(new T.BoxGeometry(.2,2.4,.2),wood,d*1.1,2.2,0,wl));const rf=add(new T.ConeGeometry(2,1.1,4),M(0x7a3b2e,.9),0,3.9,0,wl);rf.rotation.y=Math.PI/4;wl.position.set(-53.5,0,-4.5);sc.add(wl);solids.push([-53.5,-4.5,1.6,1.4])}
+  for(let x=-104;x<=-38;x+=4.4)if(Math.abs(x+62)>2.6){kput("sub/fence-low",x,3.9,0,7);solids.push([x,3.9,1.2,1.3])}
   for(let i=0;i<16;i++){const x=-106+rnd()*10,z=-28+rnd()*30;kput(rnd()<.6?"sub/tree-large":"sub/tree-small",x,z,rnd()*6,7+rnd()*3);solids.push([x,z,1.1])}
   for(let i=0;i<8;i++){const x=-104+rnd()*66,z=-26.5+rnd()*2.5;kput("sub/tree-large",x,z,rnd()*6,7+rnd()*3)}
   {const sp=new T.Sprite(new T.SpriteMaterial({map:labelTex("🏡 Το χωριό","#ffe27a",512,128),depthWrite:false,fog:false}));sp.scale.set(14,3.5,1);sp.position.set(-90,15,-26);sc.add(sp);labs.push(sp)}
@@ -235,10 +235,10 @@ function cityOpen(world){
    add(new T.CylinderGeometry(9,9,.1,30),M(0x1f4f7a,.15,{metalness:.3}),PX,.1,PZ0);add(new T.TorusGeometry(9.2,.55,6,30),M(0x8d8f96,.9),PX,.25,PZ0).rotation.x=Math.PI/2;
    add(new T.CylinderGeometry(2.4,2.6,.9,16),M(0x9a9ea8,.8),PX,.5,PZ0);add(new T.CylinderGeometry(.55,.7,2.4,10),M(0x9a9ea8,.8),PX,1.9,PZ0);add(new T.CylinderGeometry(1.5,1.1,.4,14),M(0x9a9ea8,.8),PX,3,PZ0);
    const fw=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.5,fog:false,color:0x7fd4ff}));fw.scale.set(7,7,1);fw.position.set(PX,3.6,PZ0);sc.add(fw);solids.push([PX,PZ0,9.8]);
-   for(let i=0;i<7;i++){const a=i/7*6.283+.3,bx=PX+Math.cos(a)*13.2,bz=PZ0+Math.sin(a)*13.2,bg=new T.Group();add(new T.BoxGeometry(2.6,.16,.85),wood,0,.55,0,bg);add(new T.BoxGeometry(2.6,.7,.12),wood,0,1,-.4,bg);[-1.1,1.1].forEach(dx=>add(new T.BoxGeometry(.14,.55,.7),metal,dx,.28,0,bg));bg.position.set(bx,0,bz);bg.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));sc.add(bg);solids.push([bx,bz,1.3]);
+   for(let i=0;i<7;i++){const a=i/7*6.283+.3,bx=PX+Math.cos(a)*13.2,bz=PZ0+Math.sin(a)*13.2,bg=new T.Group();add(new T.BoxGeometry(2.6,.16,.85),wood,0,.55,0,bg);add(new T.BoxGeometry(2.6,.7,.12),wood,0,1,-.4,bg);[-1.1,1.1].forEach(dx=>add(new T.BoxGeometry(.14,.55,.7),metal,dx,.28,0,bg));bg.position.set(bx,0,bz);bg.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));sc.add(bg);solids.push([bx,bz,1.3,1.1]);
     if(i%2===0)mkLamp("krou",PX+Math.cos(a+.45)*12.2,PZ0+Math.sin(a+.45)*12.2,0.0001)}
    [[-17,-13],[17,-13],[-17,13],[17,13]].forEach(([dx,dz],qi)=>{const bx=PX+dx,bz=PZ0+dz;add(new T.BoxGeometry(6,.5,2.6),M(0x4a3626,1),bx,.25,bz);for(let f=0;f<14;f++)add(new T.SphereGeometry(.28,6,5),M([0xff5ca8,0xffe27a,0xffffff,0xff8f5a][f%4],.8),bx-2.6+f*.4,.75+rnd()*.15,bz+(f%3-1)*.7)});
-   [[PX-22,PZ0-14],[PX+22,PZ0+14]].forEach(([tx,tz])=>{add(new T.BoxGeometry(2.8,.16,1.4),wood,tx,.95,tz);[-1,1].forEach(d=>{add(new T.BoxGeometry(2.8,.12,.5),wood,tx,.5,tz+d*1.2);add(new T.BoxGeometry(.2,.9,1.2),metal,tx+d*1,.45,tz)});solids.push([tx,tz,1.7])});
+   [[PX-22,PZ0-14],[PX+22,PZ0+14]].forEach(([tx,tz])=>{add(new T.BoxGeometry(2.8,.16,1.4),wood,tx,.95,tz);[-1,1].forEach(d=>{add(new T.BoxGeometry(2.8,.12,.5),wood,tx,.5,tz+d*1.2);add(new T.BoxGeometry(.2,.9,1.2),metal,tx+d*1,.45,tz)});solids.push([tx,tz,1.7,1.2])});
    for(let i=0;i<46;i++){const x=PX-30+rnd()*60,z=PZ0-21+rnd()*42;if(Math.hypot(x-PX,z-PZ0)<17||Math.abs(x-PX)<3.6||Math.abs(z-PZ0)<3.6)continue;kput(rnd()<.55?"sub/tree-large":"sub/tree-small",x,z,rnd()*6,6.5+rnd()*5);solids.push([x,z,1.1])}
    const sp=new T.Sprite(new T.SpriteMaterial({map:labelTex("🌳 Πάρκο","#b6ff5a",512,128),depthWrite:false,fog:false}));sp.scale.set(14,3.5,1);sp.position.set(PX,11,PZ0-24);sc.add(sp);labs.push(sp)}
   /* σκοτάδι + μπάρες στις κλειδωμένες περιοχές */
@@ -328,7 +328,7 @@ const mp=root.querySelector("#cmap");mp.width=220;mp.height=220;
   if(key[" "]){jreq=true;delete key[" "]}const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L}const busy=!!document.getElementById("cm");const sp=busy?0:(L>.12?1:0);
   const run=Math.min(1,L);pl.vx=ix*8.5*sp;pl.vz=iz*8.5*sp;
   if(sp){pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;const a=Math.atan2(ix,iz);let d=a-pl.ry;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;pl.ry+=d*Math.min(1,dt*12)}
-  solids.forEach(s=>{const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
+  solids.forEach(s=>{if(s[3]&&pl.y>s[3])return;const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
   if(!SP&&Math.abs(pl.z+32)<3.7&&Math.abs(Math.abs(pl.x)-32)>4){pl.z=pl.z<-32?-35.7:-28.3}
   if(!SP){const c3=get();let hit=0;if(!isOpen(c3,"okk")){if(pl.x>-35){pl.x=-35;hit=1}}else if(!isOpen(c3,"krou")){if(pl.x>29.5){pl.x=29.5;hit=1}}if(!isOpen(c3,"aer")&&pl.z>3){pl.z=3;hit=1}if(hit&&performance.now()-(C.bt||0)>3500){C.bt=performance.now();toast("🔒 Εκεί δεν έχει ρεύμα ακόμα. Ενεργοποίησε πρώτα τη γεννήτρια του δρόμου!")}}
   if(SP){pl.x=Math.max(-70,Math.min(70,pl.x));pl.z=Math.max(-52,Math.min(7,pl.z))}else{pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z))}
