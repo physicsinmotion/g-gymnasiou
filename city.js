@@ -81,39 +81,42 @@ function cityOpen(){
  sc.background=new T.Color(0x06122a);sc.fog=new T.FogExp2(0x06122a,.011);
  const M=(col,r,rest)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:r==null?.85:r,metalness:.05},rest||{}));
  const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);(p||sc).add(m);return m};
- /* έδαφος και δρόμοι */
+ /* μοντέλα Kenney (CC0) */
+ const KN={};const kload=p=>KN[p]||(KN[p]=RB3.gltf("city/"+p+".glb").then(g=>{g.scene.traverse(o=>{if(o.material&&o.material.map){o.material.map.magFilter=1003;o.material.map.minFilter=1003}});return g.scene}));
+ const kput=(p,x,z,ry,sc_,par)=>kload(p).then(o=>{const c=T.clone(o);c.position.set(x,0,z);c.rotation.y=ry||0;c.scale.setScalar(sc_);(par||sc).add(c);return c}).catch(()=>null);
  add(new T.PlaneGeometry(320,240),M(0x16251d,1),0,0,0).rotation.x=-Math.PI/2;
- const asph=M(0x22262d,.95);
- add(new T.BoxGeometry(260,.1,9),asph,0,.05,0);[-31,31].forEach(x=>add(new T.BoxGeometry(9,.1,160),asph,x,.05,0));
- const dash=M(0xd8d1a0,.9);for(let x=-120;x<=120;x+=8)add(new T.BoxGeometry(3,.12,.35),dash,x,.11,0);
- [-31,31].forEach(x=>{for(let z=-70;z<=70;z+=8)add(new T.BoxGeometry(.35,.12,3),dash,x,.11,z)});
- /* δέντρα */
+ for(let x=-128;x<=128;x+=8)kput(Math.abs(Math.abs(x)-32)<1?"road/road-crossroad":"road/road-straight",x,0,0,8);
+ [-32,32].forEach(x=>{for(let z=-72;z<=72;z+=8)if(z)kput("road/road-straight",x,z,Math.PI/2,8)});
+ /* δέντρα και κτίρια φόντου */
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const solids=[];
- const trunk=M(0x4a3626),leaf=M(0x1e5a37);
- for(let i=0;i<90;i++){const x=(rnd()-.5)*210,z=(rnd()-.5)*150;if(Math.abs(z)<9||Math.abs(Math.abs(x)-31)<7)continue;const h=2.2+rnd()*2.4;
-  add(new T.CylinderGeometry(.25,.35,h,6),trunk,x,h/2,z);add(new T.ConeGeometry(1.5+rnd(),h*1.6,7),leaf,x,h+h*.7,z);solids.push([x,z,1.1])}
+ for(let i=0;i<70;i++){const x=(rnd()-.5)*210,z=(rnd()-.5)*150;if(Math.abs(z)<9||Math.abs(Math.abs(x)-32)<7||Math.abs(z)>40&&Math.abs(z)<62)continue;
+  kput(rnd()<.6?"sub/tree-large":"sub/tree-small",x,z,rnd()*6,7+rnd()*3);solids.push([x,z,1.1])}
+ const BG=["com/building-skyscraper-a","com/building-skyscraper-c","com/building-skyscraper-e","com/building-a","com/building-f","com/building-k"],IN=["ind/building-a","ind/building-d","ind/building-g","ind/windmill","ind/water-tower","ind/building-m","ind/chimney-large","ind/building-p"];
+ for(let i=0,x=-110;x<=110;x+=15.5,i++){if(Math.abs(Math.abs(x)-32)<9)continue;kput(BG[i%BG.length],x,-60,0,6);kput(IN[i%IN.length],x,62,Math.PI,5)}
  /* πινακίδες περιοχών */
  DIST.forEach(d=>{const lab=new T.Sprite(new T.SpriteMaterial({map:labelTex(d[1],d[2]),depthWrite:false,fog:false}));lab.scale.set(26,6.5,1);lab.position.set(d[3],17,d[4]);sc.add(lab)});
  /* σπίτια */
- const gt=glowTex(),houses=[],HC=["#c9b8a3","#9fb8c9","#c9a3a3","#b5c9a3","#d1c27f","#a9a3c9"];
+ const HT=["building-type-a","building-type-c","building-type-e","building-type-g","building-type-i","building-type-k","building-type-m","building-type-o","building-type-q","building-type-b","building-type-d","building-type-h","building-type-j","building-type-l","building-type-n","building-type-p","building-type-r","building-type-t"];const gt=glowTex(),houses=[],HC=["#c9b8a3","#9fb8c9","#c9a3a3","#b5c9a3","#d1c27f","#a9a3c9"];
  const winOff=M(0x1b2a3a,.4,{emissive:0x000000}),roofM=M(0x5b3b34,.9);
  function mkHouse(w,k,x,z,rot,vi,hasP){
   const g=new T.Group(),mats={win:winOff.clone(),bulb:M(0x444444,.4,{emissive:0x000000})};
-  add(new T.BoxGeometry(8,4.4,6.4),M(HC[vi%HC.length]),0,2.2,0,g);
-  const rf=add(new T.ConeGeometry(6.2,2.8,4),roofM,0,5.8,0,g);rf.rotation.y=Math.PI/4;rf.scale.set(1.05,1,.86);
-  add(new T.BoxGeometry(1.3,2.4,.25),M(0x3b2a22),-.9,1.2,3.25,g);
-  [1.9,3.1].forEach(dx=>add(new T.BoxGeometry(1.5,1.4,.14),mats.win,dx,2.7,3.22,g));add(new T.BoxGeometry(1.5,1.4,.14),mats.win,-2.7,2.7,3.22,g);
-  const box=add(new T.BoxGeometry(.9,1.2,.3),M(0x6b7480,.5,{metalness:.4}),3.3,1.3,3.35,g);
-  const led=add(new T.SphereGeometry(.12,8,6),new T.MeshBasicMaterial({color:0xff4f4f}),3.3,1.75,3.55,g);
-  /* στύλος φωτισμού */
-  add(new T.CylinderGeometry(.1,.12,4.2,6),M(0x3a3f47),6,2.1,4.6,g);const bulb=add(new T.SphereGeometry(.35,10,8),mats.bulb,6,4.4,4.6,g);
+  const ph=new T.Group();g.add(ph);
+  add(new T.BoxGeometry(8,4.4,6.4),M(HC[vi%HC.length]),0,2.2,0,ph);
+  const rf=add(new T.ConeGeometry(6.2,2.8,4),roofM,0,5.8,0,ph);rf.rotation.y=Math.PI/4;rf.scale.set(1.05,1,.86);
+  add(new T.BoxGeometry(1.3,2.4,.25),M(0x3b2a22),-.9,1.2,3.25,ph);
+  const box=add(new T.BoxGeometry(.7,1,.25),M(0x6b7480,.5,{metalness:.4}),3.0,1.3,3.2,g);
+  const led=add(new T.SphereGeometry(.12,8,6),new T.MeshBasicMaterial({color:0xff4f4f}),3.0,1.75,3.4,g);
+  const bulb=add(new T.SphereGeometry(.3,10,8),mats.bulb,6,4.3,4.6,g);const pole=add(new T.CylinderGeometry(.1,.12,4.2,6),M(0x3a3f47),6,2.1,4.6,g);
+  const bm=[];
+  kput("sub/"+HT[vi%HT.length],0,0,0,6,g).then(o=>{if(!o)return;ph.visible=false;o.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.emissiveMap=m.material.map;m.material.emissive.set(0);m.material.emissiveIntensity=.35;bm.push(m.material)}});H.bm=bm;setLit(H,H.lit)});
+  kput("road/light-square",6,4.6,0,8,g).then(o=>{if(o)pole.visible=false});
   const gl=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));gl.scale.set(11,11,1);gl.position.set(6,4.3,4.6);g.add(gl);
   const wg=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));wg.scale.set(14,8,1);wg.position.set(.4,2.7,4.2);g.add(wg);
   g.position.set(x,0,z);g.rotation.y=rot;sc.add(g);
   const s=Math.sin(rot),co=Math.cos(rot),fx0=x+s*6.4,fz0=z+co*6.4;
-  const H={id:w+k,w,k,g,mats,gl,wg,led,x:fx0,z:fz0,hasP};solids.push([x,z,5.4]);houses.push(H);return H}
+  const H={id:w+k,w,k,g,mats,gl,wg,led,x:fx0,z:fz0,hasP,bm:[]};solids.push([x,z,5.4]);houses.push(H);return H}
  DIST.forEach((d,di)=>{const top=d[4]<0;for(let k=0;k<3;k++){mkHouse(d[0],k,d[3]+(k-1)*17,top?-14:14,top?0:Math.PI,di*3+k,!!PZ[d[0]])}});
- const setLit=(H,on,anim)=>{H.lit=on;H.mats.win.emissive.set(on?0xffc255:0x000000);H.mats.win.emissiveIntensity=on?.9:0;H.mats.bulb.emissive.set(on?0xffe9a0:0x000000);H.mats.bulb.emissiveIntensity=on?2.4:0;H.gl.material.opacity=on?.9:0;H.wg.material.opacity=on?.55:0;H.led.material.color.set(on?0x4dff88:0xff4f4f)};
+ const setLit=(H,on,anim)=>{H.lit=on;H.mats.win.emissive.set(on?0xffc255:0x000000);H.mats.win.emissiveIntensity=on?.9:0;H.mats.bulb.emissive.set(on?0xffe9a0:0x000000);H.mats.bulb.emissiveIntensity=on?2.4:0;H.gl.material.opacity=on?.9:0;H.wg.material.opacity=on?.55:0;H.led.material.color.set(on?0x4dff88:0xff4f4f);(H.bm||[]).forEach(m=>{m.color.set(on?0xffffff:0x707c96);m.emissive.set(on?0xffa850:0x000000)})};
  const refresh=()=>{const c=get();let n=0,tot=0;houses.forEach(H=>{const on=!!c.lit[H.id];setLit(H,on);if(H.hasP){tot++;if(on)n++}});
   const f=tot?n/tot:0;hemi.intensity=.8+.9*f;moon.intensity=.55+.5*f;const col=new T.Color(0x06122a).lerp(new T.Color(0x2a3f6e),f*.8);sc.background=col;sc.fog.color=col;
   root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
