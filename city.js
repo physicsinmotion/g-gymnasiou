@@ -567,25 +567,25 @@ function solarMap(){if(!C||document.getElementById("csol"))return;const T=RB3.T,
   {id:"jup",n:"♃ Δίας",r:33,sp:.07,ph:4,sz:4,t:"Ο Δίας είναι ο μεγαλύτερος πλανήτης, ένας γίγαντας από αέρια. Το φως του Ήλιου φτάνει εκεί σε περίπου 43 λεπτά."},
   {id:"sat",n:"♄ Κρόνος",r:44,sp:.05,ph:5,sz:5,t:"Ο Κρόνος φημίζεται για τους δακτυλίους του, που αποτελούνται από πάγο και πέτρες."},
   {id:"ura",n:"⛢ Ουρανός",r:54,sp:.035,ph:.5,sz:3,t:"Ο Ουρανός είναι ένας παγωμένος γίγαντας. Γυρίζει σχεδόν ξαπλωμένος στο πλάγι."},
-  {id:"nep",n:"♆ Ποσειδώνας",r:63,sp:.028,ph:2.5,sz:3,t:"Ο Ποσειδώνας είναι ο πιο μακρινός πλανήτης. Το φως του Ήλιου θέλει περίπου 4 ώρες για να φτάσει εκεί."}];
+  {id:"nep",n:"♆ Ποσειδώνας",r:63,sp:.028,ph:2.5,sz:3,t:"Ο Ποσειδώνας είναι ο πιο μακρινός πλανήτης. Το φως του Ήλιου θέλει περίπου 4 ώρες για να φτάσει εκεί."},
+  {id:"plu",n:"Πλούτωνας",r:72,sp:.02,ph:4,sz:1,t:"Ο Πλούτωνας είναι νάνος πλανήτης, πιο μικρός από τη Σελήνη μας. Το φως του Ήλιου φτάνει εκεί σε περίπου 5,5 ώρες."}];
  const grp={};SYS.forEach(s=>{const g=new T.Group();S.add(g);grp[s.id]=g;S.add(lineOf(s.r,s.id==="earth"?0x5aa7ff:s.id==="mars"?0xff7a4a:0x667788))});
  const sunG=new T.Group();S.add(sunG);sunG.add(ball(3,new T.MeshBasicMaterial({color:0xffc83a})));
  const earthG=grp.earth;const sub={};
  const mr1=lineOf(2.6,0x888888),mr2=lineOf(3.6,0x888888);earthG.add(mr1,mr2);
  /* Αφροδίτη, Δίας: διαδικαστικά */
- grp.jup.add(ball(2,new T.MeshStandardMaterial({map:band(["#c98a5a","#e8d2b0","#b3703f","#f0dcc0","#a65f33","#e2c49a","#c98a5a"]),roughness:.8})));
- Promise.all([RB3.gltf("city/ext/earth.glb"),RB3.gltf("city/ext/iss.glb"),RB3.gltf("city/ext/pl2.glb"),RB3.gltf("city/ext/marsp.glb"),RB3.gltf("city/ext/solar.glb"),RB3.gltf("city/ext/blackhole.glb"),RB3.gltf("city/ext/venus.glb"),RB3.gltf("city/ext/mercury.glb"),RB3.gltf("city/ext/saturnp.glb"),RB3.gltf("city/ext/asteroids.glb")]).then(gs=>{if(dead)return;grp.venus.add(norm(gs[6].scene,1.4));grp.merc.add(norm(gs[7].scene,.95));grp.sat.add(norm(gs[8].scene,6));for(let i=0;i<6;i++){const a=norm(gs[9].scene,30),h=new T.Group();a.position.set(0,0,-27.5);h.add(a);h.rotation.y=i*Math.PI/3;S.add(h)}
-  const e=norm(gs[0].scene,1.7);earthG.add(e);sub.earth=e;const iss=norm(gs[1].scene,.9);earthG.add(iss);sub.iss=iss;const mo=norm(gs[2].scene,.55);earthG.add(mo);sub.moon=mo;grp.mars.add(norm(gs[3].scene,2.2));
+ Promise.all([RB3.gltf("city/ext/earth.glb"),RB3.gltf("city/ext/iss.glb"),RB3.gltf("city/ext/pl2.glb"),RB3.gltf("city/ext/marsp.glb"),RB3.gltf("city/ext/solar.glb"),RB3.gltf("city/ext/blackhole.glb"),RB3.gltf("city/ext/venus.glb"),RB3.gltf("city/ext/mercury.glb"),RB3.gltf("city/ext/saturnp.glb"),RB3.gltf("city/ext/asteroids.glb"),RB3.gltf("city/ext/jupiter.glb"),RB3.gltf("city/ext/pluto.glb"),RB3.gltf("city/ext/moonp.glb"),RB3.gltf("city/ext/mars2.glb")]).then(gs=>{if(dead)return;grp.jup.add(norm(gs[10].scene,4.2));grp.plu.add(norm(gs[11].scene,1));grp.venus.add(norm(gs[6].scene,1.4));grp.merc.add(norm(gs[7].scene,.95));grp.sat.add(norm(gs[8].scene,6));for(let i=0;i<6;i++){const a=norm(gs[9].scene,30),h=new T.Group();a.position.set(0,0,-27.5);h.add(a);h.rotation.y=i*Math.PI/3;h.userData.a0=i*Math.PI/3;S.add(h);AST.push(h)}
+  const e=norm(gs[0].scene,1.7);earthG.add(e);sub.earth=e;const iss=norm(gs[1].scene,.9);earthG.add(iss);sub.iss=iss;const mo=norm(gs[12].scene,.7);earthG.add(mo);sub.moon=mo;grp.mars.add(norm(gs[13].scene,1.6));
   const sn=part(gs[4],13,6.2);if(sn){sn.traverse(q=>{if(q.isMesh&&q.material){q.material=q.material.clone();if(q.material.emissive){q.material.emissive.set(0xc8a000);q.material.emissiveIntensity=.9}}});sunG.clear();sunG.add(sn)}
   const ur=part(gs[4],8,3);if(ur)grp.ura.add(ur);const ne=part(gs[4],9,2.6);if(ne)grp.nep.add(ne);
   const bh=norm(gs[5].scene,10);bh.position.set(-70,0,-92);S.add(bh);BH.g=bh});
- const BH={g:null};
+ const BH={g:null},AST=[],AV=2.6/27.5;
  const BD=[{id:"earth",n:"🌍 Γη",w:undefined,ok:()=>true,t:SYS[2].t},
   {id:"iss",n:"🛰️ ISS",w:"space",ok:()=>!!get().launched||DEVOPEN,t:"Ο Διαστημικός Σταθμός γυρίζει γύρω από τη Γη. Μία τροχιά διαρκεί περίπου 90 λεπτά."},
   {id:"moon",n:"🌙 Σελήνη",w:"moon",ok:()=>!!get().lit.hubble||DEVOPEN,t:"Η Σελήνη γυρίζει γύρω από τη Γη σε περίπου 27 ημέρες. Το φως της φτάνει στη Γη σε 1,3 s."},
   {id:"mars",n:"🔴 Άρης",w:"mars",ok:()=>!!get().lit.moon5||DEVOPEN,t:SYS[3].t},
   {id:"sun",n:"☀️ Ήλιος",ok:()=>false,t:"Ο Ήλιος είναι το άστρο μας. Το φως του φτάνει στη Γη σε περίπου 8 λεπτά.",soon:1},
-  ...[0,1,4,5,6,7].map(i=>({id:SYS[i].id,n:SYS[i].n,ok:()=>false,t:SYS[i].t,soon:1})),
+  ...[0,1,4,5,6,7,8].map(i=>({id:SYS[i].id,n:SYS[i].n,ok:()=>false,t:SYS[i].t,soon:1})),
   {id:"bh",n:"🕳️ Μαύρη τρύπα",ok:()=>false,t:"Η τελική δοκιμασία! Η βαρύτητά της είναι τόσο ισχυρή που ούτε το φως ξεφεύγει. Ανοίγει όταν ολοκληρώσεις τον Άρη.",final:1}];
  let dead=false,t=0,foc=null,tg=new T.Vector3(),cp=new T.Vector3(0,60,60),sel=null,yaw=0,zm=1.15;
  const inf=o.querySelector("#csi"),go=o.querySelector("#csg"),bt=o.querySelector("#csb");
@@ -598,7 +598,7 @@ function solarMap(){if(!C||document.getElementById("csol"))return;const T=RB3.T,
  o.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(!p)return;if(P.size>=2){p[0]=e.clientX;p[1]=e.clientY;const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd>0&&d>0)zoom(pd/d);pd=d}else{yaw+=(e.clientX-p[0])*.01;p[0]=e.clientX;p[1]=e.clientY}});
  o.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.12:.89)},{passive:false});
  const clk=new T.Clock(),V=new T.Vector3(),loop=()=>{if(dead)return;const w=o.clientWidth,hh=o.clientHeight;if(w&&hh&&(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(hh*R.getPixelRatio()))){R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}const dt=clk.getDelta();t+=dt;
-  SYS.forEach(s=>{grp[s.id].position.set(Math.cos(t*s.sp+s.ph)*s.r,0,Math.sin(t*s.sp+s.ph)*s.r);if(s.id!=="earth")grp[s.id].rotation.y+=dt*.3});sunG.rotation.y+=dt*.1;if(BH.g)BH.g.rotation.y+=dt*.3;
+  SYS.forEach(s=>{grp[s.id].position.set(Math.cos(t*s.sp+s.ph)*s.r,0,Math.sin(t*s.sp+s.ph)*s.r);if(s.id!=="earth")grp[s.id].rotation.y+=dt*.3});sunG.rotation.y+=dt*.1;AST.forEach(h=>{h.rotation.y=h.userData.a0-t*AV});if(BH.g)BH.g.rotation.y+=dt*.3;
   if(sub.earth){sub.earth.rotation.y+=dt*.6;sub.iss.position.set(Math.cos(t*1.8)*2.6,.3,Math.sin(t*1.8)*2.6);sub.iss.rotation.y+=dt;sub.moon.position.set(Math.cos(t*.6)*3.6,0,Math.sin(t*.6)*3.6)}
   let fp=new T.Vector3(0,0,0),dist=70;
   if(foc==="earth"){fp.copy(earthG.position);dist=9}else if(foc==="iss"&&sub.iss){fp.copy(sub.iss.position).add(earthG.position);dist=7}else if(foc==="moon"&&sub.moon){fp.copy(sub.moon.position).add(earthG.position);dist=8}
@@ -616,7 +616,7 @@ function KK(e){const m=/^Key([A-Z])$/.exec(e.code||"");return m?m[1].toLowerCase
 function cityClose(){if(!C)return;try{if(AMB){AMB.hum.pause();AMB.AC.close()}}catch(e){}AMB=null;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";(C&&C.root||document.body).appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- κιτ ---------- */
-const CRED=[["Telescope","Poly by Google"],["Comet","Poly by Google"],["Black hole","Poly by Google"],["Space Shuttle","Poly by Google"],["Solar System","Jarlan Perez"],["Asteroids","Jarlan Perez"],["Mercury","Jarlan Perez"],["Venus","Jarlan Perez"],["Saturn","Jarlan Perez"],["Alien Computer","sirkitree"]];
+const CRED=[["Telescope","Poly by Google"],["Comet","Poly by Google"],["Black hole","Poly by Google"],["Space Shuttle","Poly by Google"],["Solar System","Jarlan Perez"],["Asteroids","Jarlan Perez"],["Mercury","Jarlan Perez"],["Venus","Jarlan Perez"],["Saturn","Jarlan Perez"],["Alien Computer","sirkitree"],["Jupiter","Jarlan Perez"],["Pluto","Jarlan Perez"],["Mars","Jarlan Perez"],["Moon","Poly by Google"]];
 function creditsSheet(){if(document.getElementById("ccr"))return;const d=document.createElement("div");d.id="ccr";d.style.cssText="position:fixed;inset:0;z-index:990;background:#02040cdd;display:flex;align-items:center;justify-content:center";
  d.innerHTML='<div style="background:#0e403c;border:2px solid var(--glow);border-radius:16px;padding:14px 18px;color:#fff;max-width:min(640px,92vw);max-height:92%;overflow:auto"><b style="color:#ffe27a;font-size:17px">ℹ️ Credits</b><p style="margin:8px 0;font-size:13px;opacity:.9">Μοντέλα 3D με άδεια CC-BY, μέσω Poly Pizza (poly.pizza):</p><div style="font-size:14px;line-height:1.7">'+CRED.map(r=>r[0]+" by "+r[1]+" [CC-BY] via Poly Pizza").join("<br>")+'</div><p style="margin:10px 0;font-size:12px;opacity:.8">Ευχαριστούμε επίσης τους Quaternius, Kenney, Kay Lousberg και Polygonal Mind για τα δωρεάν μοντέλα τους.</p><button style="background:#ff5ca8;border:0;color:#2a0b1a;font:inherit;font-weight:800;border-radius:12px;padding:8px 18px">Εντάξει</button></div>';d.onclick=e=>{if(e.target===d||e.target.tagName==="BUTTON")d.remove()};(C&&C.root||document.body).appendChild(d)}
 function kitSheet(){const c=get(),ks=Object.keys(c.inv).filter(k=>c.inv[k]>0).sort();const d=document.createElement("div");d.id="cm";
