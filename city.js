@@ -321,10 +321,10 @@ function cityOpen(world){
   RKU=()=>{const y=rg.position.y;pls.forEach(([lo,hi,a,z])=>{lo.constant=-(y+a);hi.constant=y+z})};RKU()});
  const frac=()=>{const c=get();let n=0,t=0;houses.forEach(H=>{if(H.hasP){t++;if(c.lit[H.id])n++}});return t?n/t:0};
  const built=()=>{const c=get();return c.launched?0:Math.floor(frac()*4+1e-6)};
- const rk=()=>{const c=get(),b=built();stages.forEach((s2,i)=>{s2.real.visible=!c.launched&&i<b;s2.ghost.visible=!c.launched&&i>=b});rg.visible=!c.launched||!!C&&!!C.launching};
+ const rk=()=>{const c=get(),b=built();stages.forEach((s2,i)=>{s2.real.visible=!!c.launched||i<b;s2.ghost.visible=!c.launched&&i>=b});rg.visible=true};
  const setLit=(H,on,anim)=>{H.lit=on;H.mats.win.emissive.set(on?0xffc255:0x000000);H.mats.win.emissiveIntensity=on?.9:0;H.mats.bulb.emissive.set(on?0xffe9a0:0x000000);H.mats.bulb.emissiveIntensity=on?2.4:0;H.gl.material.opacity=on?.9:0;H.wg.material.opacity=on?.55:0;H.led.material.color.set(on?0x4dff88:0xff4f4f);(H.bm||[]).forEach(m=>{m.color.set(on?0xffffff:0x707c96);m.emissive.set(on?0xffa850:0x000000)})};
  const refresh=()=>{const c=get();let n=0,tot=0;houses.forEach(H=>{const on=!!c.lit[H.id];setLit(H,on);if(H.hasP){tot++;if(on)n++}});
-  const f=tot?n/tot:0;hemi.intensity=SP?.3+.6*f:.8+.9*f;moon.intensity=SP?.25+.4*f:.55+.5*f;const col=new T.Color(BG0).lerp(new T.Color(BG1),f*.8);sc.background=col;sc.fog.color=col;
+  const f=tot?n/tot:0;hemi.intensity=SP?1.1+.5*f:.8+.9*f;moon.intensity=SP?.9+.4*f:.55+.5*f;const col=new T.Color(BG0).lerp(new T.Color(BG1),f*.8);sc.background=col;sc.fog.color=col;
   if(!SP){gens.forEach(G=>{const on=gOn(c,G.w);G.body.emissive.set(on?0x7a5a10:0);G.led.material.color.set(on?0x4dff88:0xff4f4f);G.bcn.material.color.set(on?0x4dff88:0xff4f4f);G.glow.material.opacity=on?.9:.4});lamps.forEach(l=>{const on=gOn(c,l.w);l.bulb.emissive.set(on?0xffe9a0:0);l.bulb.emissiveIntensity=on?2.4:0;l.gl.material.opacity=on?.85:0});zones.forEach(z=>{const o=isOpen(c,z.w);z.m.visible=!o;z.b.forEach(b=>b.visible=!o)})}
   rk();root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
  refresh();
