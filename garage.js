@@ -38,12 +38,12 @@ function garStart(){
  const man=()=>{const h=d.querySelector(".pv");if(!h)return;h.classList.remove("on");h.innerHTML="";g3Drv(h)};
  function render(){
   const p=pget(),o={...DRD,...(p.dr||{})};
-  const T=["Το ρομπότ σου","Ο οδηγός σου","Το όνομα στους αγώνες","Έτοιμη η ομάδα!"][i];
+  const T=["Το ρομπότ σου","Ο χειριστής σου","Το όνομα στους αγώνες","Έτοιμη η ομάδα!"][i];
   let body="";
   if(i===0)body=`<div class="gl">ΧΡΩΜΑ</div>${sw(COLS.map(c=>[c[0],c[1],c[3]]),p.col,"data-col")}<div class="gl">ΤΥΧΕΡΟΣ ΑΡΙΘΜΟΣ</div><div class="gnum"><button data-n="-1" aria-label="πιο κάτω">−</button><input id="gnum" inputmode="numeric" maxlength="2" value="${esc(carNum())}" aria-label="Τυχερός αριθμός"><button data-n="1" aria-label="πιο πάνω">+</button></div>`;
   else if(i===1)body=`<div class="gl">ΜΑΛΛΙΑ</div><div class="chips">${DRH.map(z=>`<button class="chip${o.h===z[0]?" on":""}" data-h="${z[0]}">${z[1]}</button>`).join("")}</div><div style="height:12px"></div>${sw(DRHC.map(c=>[c,c]),o.hc,"data-hc")}<div class="gl">ΔΕΡΜΑ</div>${sw(DRSK.map(c=>[c,c]),o.sk,"data-sk")}<div class="gl">ΣΤΟΛΗ</div>${sw(DRSU.filter(z=>!z[1]).map(z=>[z[0],z[0]]),o.su,"data-su")}<div class="gl">ΚΡΑΝΟΣ</div><div class="chips">${DRHE.filter(z=>!z[2]).map(z=>`<button class="chip${o.he===z[0]?" on":""}" data-he="${z[0]}">${z[1]}</button>`).join("")}</div>`;
   else if(i===2)body=`<div class="gl">ΨΕΥΔΩΝΥΜΟ · όχι το πραγματικό σου όνομα</div><input class="gin" id="gnick" maxlength="24" value="${esc(nick)}" autocomplete="off" spellcheck="false"><div class="chips" style="margin-top:12px"><button class="chip" id="gdice">🎲 Άλλο</button></div><p id="gerr" class="bad" style="text-align:center"></p>`;
-  else{const k=Object.keys(COMP).find(k=>!COMP[k].gate&&COMP[k].card);body=`<div style="text-align:center;font-size:22px;font-weight:900;margin-top:6px">${esc(p.nick||nick)} · #${esc(carNum())}</div>${k?`<div class="gco">${coImg(k)}<div><b>🔒 Συνοδηγός</b><small>Νίκησε τον πρώτο αρχηγό στις Αποστολές</small></div></div>`:""}`}
+  else{const k=Object.keys(COMP).find(k=>!COMP[k].gate&&COMP[k].card);body=`<div style="text-align:center;font-size:22px;font-weight:900;margin-top:6px">${esc(p.nick||nick)} · #${esc(carNum())}</div>${k?`<div class="gco">${coImg(k)}<div><b>🔒 Βοηθός</b><small>Νίκησε τον πρώτο αρχηγό στις Αποστολές</small></div></div>`:""}`}
   d.innerHTML=`<div class="gtop"><span class="gdots">${[0,1,2,3].map(k=>`<i${k<=i?' class="on"':""}></i>`).join("")}</span><button class="gsk" id="gsk">${i<3?"Αργότερα":""}</button></div><h2>${T}</h2><div class="pv pv3s"></div><div class="gbody">${body}</div><button class="gnx" id="gnx">${i<3?"Επόμενο ›":"🏁 Πάτα γκάζι"}</button>${i&&i<3?`<button class="gsk" id="gbk">‹ Πίσω</button>`:""}`;
   if(i===1)man();else car();
   bind();
