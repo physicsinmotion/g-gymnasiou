@@ -102,7 +102,9 @@ function cityOpen(world){
   const pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pts,3));sc.add(new T.Points(pg,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false})));
   [["station/planet3.png",-70,70,-190,150],["station/planet6.png",95,45,-170,60]].forEach(q=>new T.TextureLoader().load(q[0],t=>{t.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:t,fog:false,transparent:true}));sp.scale.set(q[4],q[4],1);sp.position.set(q[1],q[2],q[3]);sc.add(sp)}));
  }else{
- add(new T.PlaneGeometry(320,84),M(0x16251d,1),0,0,-78).rotation.x=-Math.PI/2;add(new T.PlaneGeometry(320,148),M(0x16251d,1),0,0,46).rotation.x=-Math.PI/2;add(new T.PlaneGeometry(320,60),M(0x0a1a2a,1),0,-1,-32).rotation.x=-Math.PI/2;
+ const gt=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle="#2c4a3a";x.fillRect(0,0,128,128);let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let k=0;k<420;k++){const l=r();x.fillStyle=l<.5?"#35574436":l<.8?"#1f382c40":"#4a7a5a30";const w=2+r()*5;x.fillRect(r()*128,r()*128,w,w*.6)}for(let k=0;k<60;k++){x.strokeStyle="#5f9a6a55";x.lineWidth=1;const a=r()*128,b=r()*128;x.beginPath();x.moveTo(a,b);x.lineTo(a+r()*3-1.5,b-3-r()*3);x.stroke()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=1000;t.colorSpace=T.SRGBColorSpace;return t})();
+ const gm=(w,h)=>{const t=gt.clone();t.needsUpdate=true;t.repeat.set(w/14,h/14);return M(0xffffff,1,{map:t})};
+ add(new T.PlaneGeometry(320,84),gm(320,84),0,0,-78).rotation.x=-Math.PI/2;add(new T.PlaneGeometry(320,148),gm(320,148),0,0,46).rotation.x=-Math.PI/2;add(new T.PlaneGeometry(320,60),M(0x0a1a2a,1),0,-1,-32).rotation.x=-Math.PI/2;
  const rk8=(p,x,z,ry)=>kput(p,x,z,ry,8).then(c=>{if(c){c.scale.y=1.19;c.position.y=-.2}});
  for(let x=-128;x<=128;x+=8){if(Math.abs(x)<=8)continue;rk8(Math.abs(Math.abs(x)-32)<1?"rb/pavement-road-crossing":"rb/pavement-road",x,0,Math.PI/2)}
  rk8("rb/pavement-road-roundabout-assembled",0,0,0);[-4.5,0,4.5].forEach((q,i)=>{kput("sub/tree-large",q*(i===1?0:1),(i===1?0:q*.4),i*2,5+i%2*2.5);});
