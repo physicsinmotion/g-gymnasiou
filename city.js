@@ -123,7 +123,7 @@ function cityOpen(world){
  try{R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false});}catch(e){cityClose();alert("Δεν μπόρεσε να ξεκινήσει το 3D.");return}
  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.5,400);
- const hemi=new T.HemisphereLight(SP?0xc4ceff:0x8fb4ff,SP?0x20263a:0x1a2a3a,.8),moon=new T.DirectionalLight(0x9db8ff,.55);moon.position.set(-30,60,20);sc.add(hemi,moon);
+ const hemi=new T.HemisphereLight(SP?0xc4ceff:0x8fb4ff,SP?0x3a4668:0x1a2a3a,SP?1.25:.8),moon=new T.DirectionalLight(0x9db8ff,SP?.9:.55);moon.position.set(-30,60,20);sc.add(hemi,moon);
  const BG0=SP?0x02040b:0x06122a,BG1=SP?0x0b1a3a:0x2a3f6e;sc.background=new T.Color(BG0);sc.fog=new T.FogExp2(BG0,SP?.006:.011);
  const M=(col,r,rest)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:r==null?.85:r,metalness:.05},rest||{}));
  const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);(p||sc).add(m);return m};
@@ -349,7 +349,7 @@ const mp=root.querySelector("#cmap");mp.width=220;mp.height=220;
   if(!SP&&Math.abs(pl.z+32)<3.7&&Math.abs(Math.abs(pl.x)-32)>4){pl.z=pl.z<-32?-35.7:-28.3}
   if(!SP){const c3=get();let hit=0;if(!isOpen(c3,"okk")){if(pl.x>-35){pl.x=-35;hit=1}}else if(!isOpen(c3,"krou")){if(pl.x>29.5){pl.x=29.5;hit=1}}if(!isOpen(c3,"aer")&&pl.z>3){pl.z=3;hit=1}if(hit&&performance.now()-(C.bt||0)>3500){C.bt=performance.now();toast("🔒 Εκεί δεν έχει ρεύμα ακόμα. Ενεργοποίησε πρώτα τη γεννήτρια του δρόμου!")}}
   if(SP){pl.x=Math.max(-70,Math.min(70,pl.x));pl.z=Math.max(-52,Math.min(7,pl.z))}else{pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z))}
-  if(jreq&&!busy){if(pl.y===0){pl.vy=9.6;pl.jc=1;C.sit=false;C.em=null;if(bot)bot.play("Jump",true);snd("usel",.45,1.5)}else if(pl.jc===1){pl.vy=8.4;pl.jc=2;if(bot)bot.play("Jump",true);snd("usel",.45,1.9)}}jreq=false;pl.vy-=24*dt;pl.y=Math.max(0,pl.y+pl.vy*dt);if(pl.y===0){pl.jc=0;if(pl.vy<0)pl.vy=0}
+  if(jreq&&!busy){if(pl.y===0){pl.vy=SP?7.6:9.6;pl.jc=1;C.sit=false;C.em=null;if(bot)bot.play("Jump",true);snd("usel",.45,1.5)}else if(pl.jc===1){pl.vy=SP?7:8.4;pl.jc=2;if(bot)bot.play("Jump",true);snd("usel",.45,1.9)}}jreq=false;pl.vy-=(SP?10:24)*dt;pl.y=Math.max(0,pl.y+pl.vy*dt);if(pl.y===0){pl.jc=0;if(pl.vy<0)pl.vy=0}
   if(bot){bot.obj.position.set(pl.x,pl.y,pl.z);bot.obj.rotation.y=pl.ry;if(sp){C.sit=false;C.em=null}if(C.em&&performance.now()>C.em.until)C.em=null;if(pl.y===0&&!C.em){bot.play(C.sit?"Sitting":sp?(run>.8?"Running":"Walking"):"Idle")}bot.mx.update(dt)}
   sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h,ly=C.lk||0,kz=Math.max(0,Math.min(1,(36-Math.hypot(sx-PAD[0],sz-PAD[1]))/18));const zm=C.zm||1;cam.position.set(sx,(ls?15:19)*zm+ly*.35+kz*20,sz+((ls?17:22)*zm)+kz*14);cam.lookAt(sx,ly*.55+kz*17,sz-2);labs.forEach(l=>l.visible=kz<.05);
   if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;cityClose();cityOpen("space");setTimeout(()=>{snd("field",.6);toast("🛰️ Καλώς ήρθες στον Διαστημικό Σταθμό!")},700);return}}
