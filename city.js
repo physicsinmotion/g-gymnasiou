@@ -1,0 +1,208 @@
+/* Ηλεκτρούπολη: σκοτεινή πόλη που φωτίζεται. Ο Βολτ περπατά (joystick), ανοίγει τον γενικό κάθε σπιτιού και λύνει το κύκλωμα με τα εξαρτήματα του κιτ. */
+(function(){
+const fx=v=>String(+(+v).toFixed(2)).replace(".",",");
+const DIST=[["bol","Φορτίο & Coulomb","#ff5ca8",-62,-40],["okk","Ρεύμα & τάση","#b6ff5a",0,-40],["krou","Ωμ & κυκλώματα","#1fbfa8",62,-40],["aer","Ισχύς & ενέργεια","#ff8fc4",-62,40],["thm","Ταλαντώσεις","#8be3d4",0,40],["fld","Κύματα & ήχος","#e0407f",62,40]];
+/* ---------- αποστολές (3 σπίτια ανά κεφάλαιο με κυκλώματα) ---------- */
+const BAT=[1.5,3,4.5,6,9,12],RES=[5,6,10,12,15,20,24,30,50,100],FUS=[6,10,16,20,25];
+const PZ={
+okk:[
+ {k:"batt",t:"Σπίτι της Ελένης",story:"Η λάμπα του σαλονιού γράφει 3 V και δεν έχει μπαταρία. Ποια μπαταρία να βάλεις;",lamp:{V:3,I:.3},opts:[1.5,3,6,9],ans:3,why:"Η λάμπα θέλει ακριβώς 3 V. Με 1,5 V θα φέγγει αχνά και με πάνω από 3 V θα καεί."},
+ {k:"batt",t:"Σπίτι του Νίκου",story:"Στο υπνοδωμάτιο υπάρχει λάμπα 4,5 V. Διάλεξε μπαταρία.",lamp:{V:4.5,I:.3},opts:[3,4.5,6,12],ans:4.5,why:"Η τάση της πηγής πρέπει να ταιριάζει με την τάση λειτουργίας της λάμπας: 4,5 V."},
+ {k:"batt2",t:"Σπίτι της Μαρίας",story:"Δύο ίδιες λάμπες των 3 V είναι συνδεδεμένες σε σειρά. Ποια μπαταρία τις ανάβει και τις δύο κανονικά;",lamp:{V:3,I:.3},opts:[3,6,9,12],ans:6,why:"Στη σύνδεση σε σειρά οι τάσεις προστίθενται: 3 V + 3 V = 6 V."}],
+krou:[
+ {k:"res",t:"Σπίτι του Γιώργου",story:"Η μπαταρία είναι 9 V και η λάμπα 6 V / 0,3 A. Βάλε σε σειρά την κατάλληλη αντίσταση.",V:9,lamp:{V:6,I:.3},opts:[5,10,20,50],ans:10,why:"Η αντίσταση πρέπει να «πάρει» τα υπόλοιπα 3 V με ρεύμα 0,3 A, δηλαδή R = V/I = 3/0,3 = 10 Ω."},
+ {k:"res",t:"Σπίτι της Άννας",story:"Η μπαταρία είναι 12 V και η λάμπα 6 V / 0,5 A. Ποια αντίσταση σε σειρά τη σώζει;",V:12,lamp:{V:6,I:.5},opts:[6,12,24,50],ans:12,why:"Η αντίσταση παίρνει 12 − 6 = 6 V με ρεύμα 0,5 A. R = 6/0,5 = 12 Ω."},
+ {k:"conn",t:"Σπίτι του Δημήτρη",story:"Έχεις μια μπαταρία 6 V και δύο ίδιες λάμπες των 6 V. Πώς θα τις συνδέσεις για να φέγγουν και οι δύο κανονικά;",lamp:{V:6,I:.5},ans:"par",why:"Στη σύνδεση παράλληλα κάθε λάμπα παίρνει την πλήρη τάση της πηγής (6 V). Σε σειρά θα έπαιρνε από 3 V."}],
+aer:[
+ {k:"fuse",t:"Σπίτι της Κατερίνας",story:"Βραστήρας 2000 W σε δίκτυο 230 V. Ποια ασφάλεια προστατεύει σωστά τη γραμμή;",P:2000,devs:["Βραστήρας 2000 W"],opts:[6,10,16,25],ans:10,why:"I = P/V = 2000/230 ≈ 8,7 A. Η μικρότερη ασφάλεια που αντέχει είναι 10 A."},
+ {k:"fuse",t:"Σπίτι του Θοδωρή",story:"Λειτουργούν μαζί φούρνος 3000 W και λάμπες 200 W στα 230 V. Διάλεξε ασφάλεια.",P:3200,devs:["Φούρνος 3000 W","Λάμπες 200 W"],opts:[10,16,20,25],ans:16,why:"Ισχύς 3200 W: I = 3200/230 ≈ 13,9 A. Η μικρότερη ασφάλεια που αντέχει είναι 16 A."},
+ {k:"fuse",t:"Σπίτι της Σοφίας",story:"Στην κουζίνα δουλεύουν σίδερο 2000 W, φούρνος μικροκυμάτων 1000 W και πλυντήριο 1000 W στα 230 V.",P:4000,devs:["Σίδερο 2000 W","Φούρνος μικροκυμάτων 1000 W","Πλυντήριο 1000 W"],opts:[10,16,20,25],ans:20,why:"Συνολικά 4000 W: I = 4000/230 ≈ 17,4 A. Αντέχει μόνο η ασφάλεια των 20 A (η 25 A θα άφηνε το καλώδιο να υπερθερμανθεί)."}]};
+/* ---------- αποθήκευση ---------- */
+const key=()=>"city:"+P.code;
+const get=()=>{const c=st.get(key(),null)||{};c.lit=c.lit||{};c.inv=c.inv||{};c.seen=c.seen||{};if(!c.init){c.init=1;["b3","b6","b9","r10","r20","r30","f10","f16","w"].forEach(k=>c.inv[k]=(c.inv[k]||0)+(k==="w"?2:1))}return c};
+const put=c=>st.set(key(),c);
+const NAMEOF=k=>{const t=k[0],v=k.slice(1).replace("_",".");return t==="w"?"Καλώδιο":t==="b"?"Μπαταρία "+fx(v)+" V":t==="r"?"Αντίσταση "+fx(v)+" Ω":"Ασφάλεια "+fx(v)+" A"};
+const ICO=k=>k[0]==="w"?"🪢":k[0]==="b"?"🔋":k[0]==="r"?"〰️":"🛡️";
+const ik=(t,v)=>t+String(v).replace(".","_");
+function grants(c){/* νέα αστέρια στο κεφάλαιο ⇒ εξαρτήματα στο κιτ */
+ const pr=prog();let g=[];const POOL={okk:["b","b","w"],krou:["r","r","w"],aer:["f","f","w"],bol:["w","b"],thm:["w","r"],fld:["w","f"]};
+ DIST.forEach(d=>{const s=pr[d[0]]?pr[d[0]].stars||0:0,old=c.seen[d[0]]||0;if(s>old){for(let i=old;i<s;i++){(POOL[d[0]]||["w"]).slice(0,2).forEach(t=>{const arr=t==="b"?BAT:t==="r"?RES:t==="f"?FUS:[0];const v=arr[Math.floor(Math.random()*arr.length)];const id=t==="w"?"w":ik(t,v);c.inv[id]=(c.inv[id]||0)+1;g.push(id)})}c.seen[d[0]]=s}});
+ return g}
+const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
+/* ---------- CSS ---------- */
+(function(){if(document.getElementById("citycss"))return;const s=document.createElement("style");s.id="citycss";s.textContent=`
+#cityv{position:fixed;inset:0;z-index:900;background:#04101f;touch-action:none;overflow:hidden}
+#cityv canvas.cyc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cyh{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;z-index:3;pointer-events:none}
+.cyh button,.cyh .cyb{pointer-events:auto;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;font-weight:700;border-radius:14px;padding:9px 13px;backdrop-filter:blur(4px)}
+.cyh .cyb{flex:1;text-align:center;font-size:13px;padding:7px 10px}
+.cyh .cyb i{display:block;height:6px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}.cyh .cyb i b{display:block;height:100%;background:linear-gradient(90deg,#ff5ca8,#ffe27a);width:0}
+.cyj{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;z-index:3;touch-action:none}
+.cyj i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fc4,#e0407f);box-shadow:0 4px 14px #0008}
+.cya{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:3;max-width:56%;display:none}
+.cya button{width:100%;background:linear-gradient(135deg,#ff5ca8,#ffe27a);color:#2a0b1a;border:0;font:inherit;font-weight:800;font-size:16px;border-radius:16px;padding:15px 16px;box-shadow:0 6px 20px #0009}
+.cya small{display:block;margin-top:6px;text-align:center;color:#dff;background:#000a;border-radius:10px;padding:5px 8px;font-size:12px}
+.cyl{position:absolute;inset:0;display:grid;place-items:center;color:#cfe;z-index:4;font-weight:700;background:#04101f}
+#cm{position:fixed;inset:0;z-index:950;background:#062b2a;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 30px;color:var(--text)}
+#cm h2{margin:4px 0 4px;font-size:21px}#cm p{margin:6px 0;font-size:15px;line-height:1.4}
+#cm canvas{display:block;width:100%;max-width:420px;margin:8px auto;border-radius:14px;background:#04201f}
+.cmo{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cmo button{flex:1 1 40%;min-width:120px;border:1.5px solid var(--line);background:#0e403c;color:var(--text);font:inherit;font-weight:700;border-radius:14px;padding:12px 8px}
+.cmo button.on{background:var(--glow);border-color:var(--glow);color:#04201f}.cmo button small{display:block;font-weight:500;opacity:.8;font-size:11px}
+.cmo button[disabled]{opacity:.4}
+.cmf{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4}.cmf.ok{background:#b6ff5a22;border:1.5px solid var(--ok)}.cmf.bad{background:#ff5ca81c;border:1.5px solid var(--glow)}
+#cm .btn{width:100%}
+`;document.head.appendChild(s)})();
+/* ---------- 3D πόλη ---------- */
+let C=null;
+function glowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,226,140,1)");g.addColorStop(.4,"rgba(255,200,90,.35)");g.addColorStop(1,"rgba(255,190,80,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new RB3.T.CanvasTexture(c)}
+function labelTex(txt,col,w,h){const c=document.createElement("canvas");c.width=w||512;c.height=h||128;const x=c.getContext("2d");x.fillStyle="rgba(4,20,31,.78)";const r=22;x.beginPath();x.moveTo(r,0);x.arcTo(c.width,0,c.width,c.height,r);x.arcTo(c.width,c.height,0,c.height,r);x.arcTo(0,c.height,0,0,r);x.arcTo(0,0,c.width,0,r);x.fill();x.lineWidth=5;x.strokeStyle=col;x.stroke();x.fillStyle="#fff";x.font="700 "+(c.height*.38)+"px system-ui,Arial";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,c.width/2,c.height/2+2);return new RB3.T.CanvasTexture(c)}
+function cityOpen(){
+ if(!(window.RB3&&RB3.ok)){alert("Η συσκευή σου δεν υποστηρίζει 3D (WebGL).");return}
+ cityClose();const T=RB3.T,c=get(),got=grants(c);put(c);
+ const root=document.createElement("div");root.id="cityv";root.innerHTML=`<div class="cyl" id="cld">Φορτώνει η Ηλεκτρούπολη…</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst">⚡ Φωτισμένα σπίτια <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
+ document.body.appendChild(root);
+ const cv=root.querySelector("canvas.cyc");let R;
+ try{R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false});}catch(e){cityClose();alert("Δεν μπόρεσε να ξεκινήσει το 3D.");return}
+ R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.5,400);
+ const hemi=new T.HemisphereLight(0x8fb4ff,0x1a2a3a,.8),moon=new T.DirectionalLight(0x9db8ff,.55);moon.position.set(-30,60,20);sc.add(hemi,moon);
+ sc.background=new T.Color(0x06122a);sc.fog=new T.FogExp2(0x06122a,.011);
+ const M=(col,r,rest)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:r==null?.85:r,metalness:.05},rest||{}));
+ const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);(p||sc).add(m);return m};
+ /* έδαφος και δρόμοι */
+ add(new T.PlaneGeometry(320,240),M(0x16251d,1),0,0,0).rotation.x=-Math.PI/2;
+ const asph=M(0x22262d,.95);
+ add(new T.BoxGeometry(260,.1,9),asph,0,.05,0);[-31,31].forEach(x=>add(new T.BoxGeometry(9,.1,160),asph,x,.05,0));
+ const dash=M(0xd8d1a0,.9);for(let x=-120;x<=120;x+=8)add(new T.BoxGeometry(3,.12,.35),dash,x,.11,0);
+ [-31,31].forEach(x=>{for(let z=-70;z<=70;z+=8)add(new T.BoxGeometry(.35,.12,3),dash,x,.11,z)});
+ /* δέντρα */
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const solids=[];
+ const trunk=M(0x4a3626),leaf=M(0x1e5a37);
+ for(let i=0;i<90;i++){const x=(rnd()-.5)*210,z=(rnd()-.5)*150;if(Math.abs(z)<9||Math.abs(Math.abs(x)-31)<7)continue;const h=2.2+rnd()*2.4;
+  add(new T.CylinderGeometry(.25,.35,h,6),trunk,x,h/2,z);add(new T.ConeGeometry(1.5+rnd(),h*1.6,7),leaf,x,h+h*.7,z);solids.push([x,z,1.1])}
+ /* πινακίδες περιοχών */
+ DIST.forEach(d=>{const lab=new T.Sprite(new T.SpriteMaterial({map:labelTex(d[1],d[2]),depthWrite:false,fog:false}));lab.scale.set(26,6.5,1);lab.position.set(d[3],17,d[4]);sc.add(lab)});
+ /* σπίτια */
+ const gt=glowTex(),houses=[],HC=["#c9b8a3","#9fb8c9","#c9a3a3","#b5c9a3","#d1c27f","#a9a3c9"];
+ const winOff=M(0x1b2a3a,.4,{emissive:0x000000}),roofM=M(0x5b3b34,.9);
+ function mkHouse(w,k,x,z,rot,vi,hasP){
+  const g=new T.Group(),mats={win:winOff.clone(),bulb:M(0x444444,.4,{emissive:0x000000})};
+  add(new T.BoxGeometry(8,4.4,6.4),M(HC[vi%HC.length]),0,2.2,0,g);
+  const rf=add(new T.ConeGeometry(6.2,2.8,4),roofM,0,5.8,0,g);rf.rotation.y=Math.PI/4;rf.scale.set(1.05,1,.86);
+  add(new T.BoxGeometry(1.3,2.4,.25),M(0x3b2a22),-.9,1.2,3.25,g);
+  [1.9,3.1].forEach(dx=>add(new T.BoxGeometry(1.5,1.4,.14),mats.win,dx,2.7,3.22,g));add(new T.BoxGeometry(1.5,1.4,.14),mats.win,-2.7,2.7,3.22,g);
+  const box=add(new T.BoxGeometry(.9,1.2,.3),M(0x6b7480,.5,{metalness:.4}),3.3,1.3,3.35,g);
+  const led=add(new T.SphereGeometry(.12,8,6),new T.MeshBasicMaterial({color:0xff4f4f}),3.3,1.75,3.55,g);
+  /* στύλος φωτισμού */
+  add(new T.CylinderGeometry(.1,.12,4.2,6),M(0x3a3f47),6,2.1,4.6,g);const bulb=add(new T.SphereGeometry(.35,10,8),mats.bulb,6,4.4,4.6,g);
+  const gl=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));gl.scale.set(11,11,1);gl.position.set(6,4.3,4.6);g.add(gl);
+  const wg=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));wg.scale.set(14,8,1);wg.position.set(.4,2.7,4.2);g.add(wg);
+  g.position.set(x,0,z);g.rotation.y=rot;sc.add(g);
+  const s=Math.sin(rot),co=Math.cos(rot),fx0=x+s*6.4,fz0=z+co*6.4;
+  const H={id:w+k,w,k,g,mats,gl,wg,led,x:fx0,z:fz0,hasP};solids.push([x,z,5.4]);houses.push(H);return H}
+ DIST.forEach((d,di)=>{const top=d[4]<0;for(let k=0;k<3;k++){mkHouse(d[0],k,d[3]+(k-1)*17,top?-14:14,top?0:Math.PI,di*3+k,!!PZ[d[0]])}});
+ const setLit=(H,on,anim)=>{H.lit=on;H.mats.win.emissive.set(on?0xffc255:0x000000);H.mats.win.emissiveIntensity=on?.9:0;H.mats.bulb.emissive.set(on?0xffe9a0:0x000000);H.mats.bulb.emissiveIntensity=on?2.4:0;H.gl.material.opacity=on?.9:0;H.wg.material.opacity=on?.55:0;H.led.material.color.set(on?0x4dff88:0xff4f4f)};
+ const refresh=()=>{const c=get();let n=0,tot=0;houses.forEach(H=>{const on=!!c.lit[H.id];setLit(H,on);if(H.hasP){tot++;if(on)n++}});
+  const f=tot?n/tot:0;hemi.intensity=.8+.9*f;moon.intensity=.55+.5*f;const col=new T.Color(0x06122a).lerp(new T.Color(0x2a3f6e),f*.8);sc.background=col;sc.fog.color=col;
+  root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
+ refresh();
+ /* ρομπότ */
+ const pl={x:0,z:2,vx:0,vz:0,ry:0};let bot=null;
+ const fl=new T.PointLight(0xfff0c0,70,26,1.6);fl.position.set(0,3.5,1.5);
+ RB3.robot("volt",carC()).then(r=>{if(!C||C.root!==root)return;bot=r;r.obj.scale.setScalar(.36);r.obj.rotation.y=pl.ry;sc.add(r.obj);r.obj.add(fl);fl.position.set(0,9,5);const l=root.querySelector("#cld");if(l)l.remove()}).catch(()=>{const l=root.querySelector("#cld");if(l)l.textContent="Δεν φόρτωσε ο Βολτ."});
+ /* έλεγχος */
+ const key={},jy={x:0,y:0},base=root.querySelector("#cjy"),knob=root.querySelector("#ckn");
+ const kd=e=>{key[e.key.toLowerCase()]=1},ku=e=>{delete key[e.key.toLowerCase()]};addEventListener("keydown",kd);addEventListener("keyup",ku);
+ let jid=null;const jmove=e=>{const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const L=Math.hypot(dx,dy),mx=r.width/2;if(L>mx){dx=dx/L*mx;dy=dy/L*mx}jy.x=dx/mx;jy.y=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`};
+ base.onpointerdown=e=>{jid=e.pointerId;try{base.setPointerCapture(jid)}catch(_){}jmove(e)};base.onpointermove=e=>{if(e.pointerId===jid)jmove(e)};
+ const jend=e=>{if(e.pointerId===jid){jid=null;jy.x=jy.y=0;knob.style.transform=""}};base.onpointerup=jend;base.onpointercancel=jend;
+ /* αλληλεπίδραση */
+ let near=null;const cac=root.querySelector("#cac"),cgo=root.querySelector("#cgo"),chn=root.querySelector("#chn");
+ root.querySelector("#cbk").onclick=()=>{cityClose();home()};
+ root.querySelector("#ckit").onclick=()=>kitSheet();
+ cgo.onclick=()=>{if(near&&near.ok)mission(near.H)};
+ /* βρόχος */
+ const ck=new T.Clock();let sx=0,sz=0;
+ function frame(){if(!C||C.root!==root)return;requestAnimationFrame(frame);
+  const w=root.clientWidth,h=root.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  const dt=Math.min(ck.getDelta(),.05);let ix=jy.x,iz=jy.y;if(key.a||key.arrowleft)ix-=1;if(key.d||key.arrowright)ix+=1;if(key.w||key.arrowup)iz-=1;if(key.s||key.arrowdown)iz+=1;
+  const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L}const busy=!!document.getElementById("cm");const sp=busy?0:(L>.12?1:0);
+  const run=Math.min(1,L);pl.vx=ix*8.5*sp;pl.vz=iz*8.5*sp;
+  if(sp){pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;const a=Math.atan2(ix,iz);let d=a-pl.ry;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;pl.ry+=d*Math.min(1,dt*12)}
+  solids.forEach(s=>{const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
+  pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z));
+  if(bot){bot.obj.position.set(pl.x,0,pl.z);bot.obj.rotation.y=pl.ry;bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
+  sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);cam.position.set(sx,19,sz+22);cam.lookAt(sx,0,sz-2);
+  /* κοντινό σπίτι */
+  let best=null,bd=7.5;houses.forEach(H=>{const d=Math.hypot(pl.x-H.x,pl.z-H.z);if(d<bd){bd=d;best=H}});
+  const c2=get(),kk=best?best.id+":"+(c2.lit[best.id]?1:0)+":"+stars(best.w):"";
+  if(kk!==C.nk){C.nk=kk;if(!best){near=null;cac.style.display="none"}else{const need=best.k+1,s=stars(best.w);let ok=false,tx="",hn="";
+    if(!best.hasP){tx="🚧 Σύντομα";hn="Νέες αποστολές σε αυτή την περιοχή θα έρθουν σύντομα."}
+    else if(c2.lit[best.id]){tx="✅ Αναμμένο";hn="Αυτό το σπίτι έχει ήδη ρεύμα. Πήγαινε στο επόμενο!"}
+    else if(s<need){tx="🔒 Ο Βολτ δεν είναι έτοιμος";hn="Κέρδισε "+need+"★ στο κεφάλαιο «"+DIST.find(d=>d[0]===best.w)[1]+"» για να μάθει."}
+    else{ok=true;tx="⚡ Άνοιξε τον γενικό";hn=PZ[best.w][best.k].t}
+    near={H:best,ok};cgo.textContent=tx;cgo.disabled=!ok;cgo.style.opacity=ok?1:.55;chn.textContent=hn;cac.style.display="block"}}
+  R.render(sc,cam)}
+ C={root,R,kd,ku,nk:null,refresh:()=>{refresh();C.nk=null},fl};requestAnimationFrame(frame);
+ if(got.length)setTimeout(()=>{try{toast("🎒 Νέα εξαρτήματα στο κιτ: "+got.length)}catch(e){}},900);
+ window.__city={pl,houses,get:()=>C};
+}
+function cityClose(){if(!C)return;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
+function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+/* ---------- κιτ ---------- */
+function kitSheet(){const c=get(),ks=Object.keys(c.inv).filter(k=>c.inv[k]>0).sort();const d=document.createElement("div");d.id="cm";
+ d.innerHTML=`<h2>🎒 Το κιτ του Βολτ</h2><p>Κάθε ★ που κερδίζεις στα τεστάκια δίνει νέα εξαρτήματα. Τα χρησιμοποιείς στα σπίτια της πόλης.</p><div class="cmo">${ks.map(k=>`<button disabled><span style="font-size:22px">${ICO(k)}</span><br>${NAMEOF(k)}<small>× ${c.inv[k]}</small></button>`).join("")||"<p>Το κιτ είναι άδειο.</p>"}</div><button class="btn primary" id="cmx">Εντάξει</button>`;
+ document.body.appendChild(d);d.querySelector("#cmx").onclick=()=>d.remove()}
+/* ---------- σχεδίαση κυκλωμάτων ---------- */
+function setup(cv){const dpr=Math.min(devicePixelRatio||1,2),W=320,H=180;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return x}
+function lamp(x,cx,cy,state){const col={off:"#2a3b3b",dim:"#8d7b35",ok:"#ffe27a",burn:"#ffffff"}[state]||"#2a3b3b";
+ if(state==="ok"||state==="burn"){const g=x.createRadialGradient(cx,cy,2,cx,cy,state==="burn"?46:38);g.addColorStop(0,state==="burn"?"rgba(255,255,255,.95)":"rgba(255,226,122,.8)");g.addColorStop(1,"rgba(255,226,122,0)");x.fillStyle=g;x.fillRect(cx-50,cy-50,100,100)}
+ x.beginPath();x.arc(cx,cy,16,0,7);x.fillStyle=col;x.fill();x.lineWidth=2.5;x.strokeStyle="#cfe";x.stroke();
+ x.beginPath();x.moveTo(cx-10,cy-10);x.lineTo(cx+10,cy+10);x.moveTo(cx+10,cy-10);x.lineTo(cx-10,cy+10);x.strokeStyle=state==="burn"?"#ff4f4f":"#4a5c5c";x.lineWidth=2;x.stroke()}
+function wire(x,pts){x.beginPath();x.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>x.lineTo(p[0],p[1]));x.strokeStyle="#9bc7bf";x.lineWidth=3;x.lineJoin="round";x.stroke()}
+function battery(x,cx,cy,label){x.strokeStyle="#cfe";x.lineWidth=3;x.beginPath();x.moveTo(cx-14,cy-6);x.lineTo(cx+14,cy-6);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(cx-8,cy+6);x.lineTo(cx+8,cy+6);x.stroke();x.fillStyle="#ffe27a";x.font="700 13px system-ui";x.textAlign="center";x.fillText(label,cx,cy-14)}
+function slotBox(x,cx,cy,w,h,txt,filled){x.setLineDash(filled?[]:[5,4]);x.lineWidth=2.2;x.strokeStyle=filled?"#b6ff5a":"#ff8fc4";x.fillStyle="#0e403c";x.beginPath();x.rect(cx-w/2,cy-h/2,w,h);x.fill();x.stroke();x.setLineDash([]);x.fillStyle=filled?"#fff":"#ff8fc4";x.font="700 13px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,cx,cy+1);x.textBaseline="alphabetic"}
+function zig(x,cx,cy,w){x.beginPath();x.moveTo(cx-w/2,cy);for(let i=0;i<6;i++)x.lineTo(cx-w/2+(i+.5)*w/6,cy+(i%2?7:-7));x.lineTo(cx+w/2,cy);x.strokeStyle="#cfe";x.lineWidth=2.5;x.stroke()}
+function draw(cv,m,state,chosen){const x=setup(cv);const two=m.k==="batt2";
+ wire(x,[[70,38],[270,38],[270,142],[70,142],[70,38]]);
+ if(m.k==="batt"||m.k==="batt2"){slotBox(x,70,90,76,30,chosen!=null?fx(chosen)+" V":"μπαταρία ;",chosen!=null);
+  if(two){lamp(x,270,66,state);lamp(x,270,114,state)}else lamp(x,270,90,state)}
+ else if(m.k==="res"){battery(x,70,90,fx(m.V)+" V");slotBox(x,170,38,76,26,chosen!=null?"":"αντίσταση ;",chosen!=null);if(chosen!=null){zig(x,170,38,56);x.fillStyle="#fff";x.font="700 12px system-ui";x.textAlign="center";x.fillText(fx(chosen)+" Ω",170,66)}lamp(x,270,90,state)}
+ x.fillStyle="#9bc7bf";x.font="12px system-ui";x.textAlign="center";if(m.k!=="res")x.fillText(two?"2 λάμπες × 3 V / 0,3 A (σε σειρά)":"λάμπα "+fx(m.lamp.V)+" V",200,168);else x.fillText("λάμπα "+fx(m.lamp.V)+" V / "+fx(m.lamp.I)+" A",200,168)}
+function drawConn(cv,type,state){const x=setup(cv);cv.width=cv.width;const dpr=Math.min(devicePixelRatio||1,2);const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+ const st=state||"off";
+ if(type==="ser"){wire(c,[[40,40],[280,40],[280,140],[40,140],[40,40]]);battery(c,40,90,"6 V");lamp(c,120,40,st==="off"?"off":"dim");lamp(c,200,40,st==="off"?"off":"dim")}
+ else{wire(c,[[40,30],[280,30],[280,150],[40,150],[40,30]]);wire(c,[[150,30],[150,150]]);battery(c,40,90,"6 V");lamp(c,215,60,st);lamp(c,215,120,st)}}
+function drawFuse(cv,m,chosen,state){const x=setup(cv);x.fillStyle="#9bc7bf";x.font="700 13px system-ui";x.textAlign="left";m.devs.forEach((d,i)=>x.fillText("🔌 "+d,12,26+i*22));x.fillStyle="#ffe27a";x.fillText("Δίκτυο 230 V",12,26+m.devs.length*22+8);
+ slotBox(x,246,60,96,60,chosen!=null?"🛡 "+fx(chosen)+" A":"ασφάλεια ;",chosen!=null);
+ if(state==="blown"){x.fillStyle="#ff4f4f";x.font="800 26px system-ui";x.textAlign="center";x.fillText("💥",246,128);x.font="700 12px system-ui";x.fillText("έσπασε",246,150)}
+ else if(state==="ok"){x.fillStyle="#b6ff5a";x.font="800 26px system-ui";x.textAlign="center";x.fillText("✅",246,128)}}
+/* ---------- αποστολή ---------- */
+function mission(H){const m=PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
+ const old=document.getElementById("cm");if(old)old.remove();const d=document.createElement("div");d.id="cm";
+ /* εξασφάλιση σωστού εξαρτήματος */
+ const need=m.k==="fuse"?ik("f",m.ans):m.k==="res"?ik("r",m.ans):m.k==="batt"||m.k==="batt2"?ik("b",m.ans):null;let loan=false;
+ if(need&&!(c.inv[need]>0)){c.inv[need]=1;loan=true;put(c)}
+ let sel=null,done=false;const unit=m.k==="fuse"?"A":m.k==="res"?"Ω":"V";
+ const optsHtml=()=>m.k==="conn"?`<div class="cmo"><button data-o="ser"><canvas id="cs" width="160" height="90" style="margin:0;max-width:100%"></canvas>Σε σειρά</button><button data-o="par"><canvas id="cp" width="160" height="90" style="margin:0;max-width:100%"></canvas>Παράλληλα</button></div>`
+  :`<div class="cmo">${m.opts.map(v=>{const id=ik(m.k==="fuse"?"f":m.k==="res"?"r":"b",v),n=(get().inv[id]||0);return`<button data-o="${v}" ${n>0?"":"disabled"}><span style="font-size:20px">${ICO(id)}</span><br>${fx(v)} ${unit}<small>× ${n}</small></button>`}).join("")}</div>`;
+ d.innerHTML=`<h2>🏠 ${m.t}</h2><p>${m.story}</p>${loan?`<p style="color:var(--glow);font-size:13px">📦 Το κέντρο ελέγχου σου έστειλε ένα εξάρτημα που έλειπε από το κιτ.</p>`:""}<canvas id="cvm" style="height:auto"></canvas>${optsHtml()}<div id="cmfb"></div><button class="btn primary" id="cmgo" disabled>Βάλε το εξάρτημα</button><button class="btn" id="cmx" style="margin-top:8px;background:#0e403c;color:var(--text)">‹ Πίσω στην πόλη</button>`;
+ document.body.appendChild(d);const cvm=d.querySelector("#cvm"),fb=d.querySelector("#cmfb"),go=d.querySelector("#cmgo");
+ const redraw=(state,ch)=>{if(m.k==="conn"){cvm.style.display="none";const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser",state==="ser"?"dim":"off");drawConn(p,"par",state==="par"?"ok":"off")}else if(m.k==="fuse")drawFuse(cvm,m,ch,state);else draw(cvm,m,state,ch)};
+ redraw("off",null);if(m.k==="conn"){const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser","off");drawConn(p,"par","off")}
+ d.querySelectorAll(".cmo button").forEach(b=>b.onclick=()=>{if(done)return;sel=b.dataset.o;d.querySelectorAll(".cmo button").forEach(x=>x.classList.toggle("on",x===b));go.disabled=false;fb.innerHTML="";if(m.k!=="conn")redraw("off",+sel)});
+ d.querySelector("#cmx").onclick=()=>d.remove();
+ go.onclick=()=>{if(done||sel==null)return;let state,msg,ok=false;
+  if(m.k==="batt"||m.k==="batt2"){const v=+sel,need=m.k==="batt2"?6:m.lamp.V;const r=v/need;ok=Math.abs(v-need)<.01;state=ok?"ok":r<1?"dim":"burn";msg=ok?m.why:r<1?"Με "+fx(v)+" V δεν φτάνει: η λάμπα φέγγει αχνά. "+m.why:"Με "+fx(v)+" V η τάση είναι υπερβολική και η λάμπα κάηκε! "+m.why}
+  else if(m.k==="res"){const v=+sel,Rl=m.lamp.V/m.lamp.I,I=m.V/(v+Rl),r=I/m.lamp.I;ok=Math.abs(v-m.ans)<.01;state=ok?"ok":r<1?"dim":"burn";msg=(ok?"":"Ρεύμα I = "+fx(m.V)+"/("+fx(v)+" + "+fx(Rl)+") ≈ "+fx(I)+" A αντί για "+fx(m.lamp.I)+" A. "+(r<1?"Η λάμπα είναι αχνή. ":"Η λάμπα κάηκε! "))+m.why}
+  else if(m.k==="conn"){ok=sel===m.ans;state=sel;msg=(ok?"":"Σε σειρά κάθε λάμπα παίρνει 3 V, όχι 6 V, οπότε φέγγουν αχνά. ")+m.why;drawConn(d.querySelector("#cs"),"ser",sel==="ser"?"dim":"off");drawConn(d.querySelector("#cp"),"par",sel==="par"?"ok":"off")}
+  else{const v=+sel,I=m.P/230;ok=Math.abs(v-m.ans)<.01;state=v<I?"blown":ok?"ok":"bad";msg=v<I?"Η ασφάλεια "+fx(v)+" A δεν αντέχει τα "+String(+I.toFixed(1)).replace(".",",")+" A και έσπασε. "+m.why:ok?m.why:"Η ασφάλεια "+fx(v)+" A είναι πολύ μεγάλη και δεν προστατεύει το καλώδιο. "+m.why}
+  if(m.k!=="conn")redraw(state,+sel);
+  fb.innerHTML=`<div class="cmf ${ok?"ok":"bad"}"><b>${ok?"Μπράβο! Έγινε φως!":"Δεν πέτυχε."}</b><br>${msg}</div>`;
+  try{ok?sfx.done(3):sfx.wrong&&sfx.wrong()}catch(e){}
+  if(ok){done=true;const c2=get();c2.lit[H.id]=1;if(need&&c2.inv[need]>0&&!loan)c2.inv[need]--;put(c2);
+   try{st.set("bonus:"+P.code,bonusXP()+15)}catch(e){}
+   go.textContent="Συνέχεια ⚡";go.disabled=false;go.onclick=()=>{d.remove();if(C){C.refresh();try{buzz(40)}catch(e){}}}}
+  else{go.disabled=true;setTimeout(()=>{if(!done)go.disabled=sel==null},700)}}}
+window.cityOpen=cityOpen;window.cityClose=cityClose;
+})();
