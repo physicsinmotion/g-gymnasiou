@@ -1,7 +1,7 @@
 /* Ηλεκτρούπολη: σκοτεινή πόλη που φωτίζεται. Ο Βολτ περπατά (joystick), ανοίγει τον γενικό κάθε σπιτιού και λύνει το κύκλωμα με τα εξαρτήματα του κιτ. */
 (function(){
 const fx=v=>String(+(+v).toFixed(2)).replace(".",",");
-const DIST=[["bol","Κεφ.1 Φορτίο & Coulomb","#ff5ca8",-62,-40],["okk","Κεφ.2 Ρεύμα & τάση","#b6ff5a",0,-40],["krou","Κεφ.2 Ωμ & κυκλώματα","#1fbfa8",62,-40],["aer","Κεφ.3 Ισχύς & ενέργεια","#ff8fc4",-62,40],["thm","Σύντομα: Ταλαντώσεις","#8be3d4",0,40],["fld","Σύντομα: Κύματα & ήχος","#e0407f",62,40]];
+const DIST=[["bol","Κεφ.1 Φορτίο & Coulomb","#ff5ca8",-62,-40],["okk","Κεφ.2 Ρεύμα & τάση","#b6ff5a",0,-40],["krou","Κεφ.2 Ωμ & κυκλώματα","#1fbfa8",62,-40],["aer","Κεφ.3 Ισχύς & ενέργεια","#ff8fc4",-62,40],["thm","Κεφ.4 Ταλαντώσεις","#8be3d4",0,40],["fld","Κεφ.5 Κύματα & ήχος","#e0407f",62,40]];
 /* ---------- αποστολές (3 σπίτια ανά κεφάλαιο με κυκλώματα) ---------- */
 const BAT=[1.5,3,4.5,6,9,12],RES=[5,6,10,12,15,20,24,30,50,100],FUS=[6,10,16,20,25];
 const PZ={
@@ -73,39 +73,52 @@ const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
 let C=null;
 function glowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,226,140,1)");g.addColorStop(.4,"rgba(255,200,90,.35)");g.addColorStop(1,"rgba(255,190,80,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new RB3.T.CanvasTexture(c)}
 function labelTex(txt,col,w,h){const c=document.createElement("canvas");c.width=w||512;c.height=h||128;const x=c.getContext("2d");x.fillStyle="rgba(4,20,31,.78)";const r=22;x.beginPath();x.moveTo(r,0);x.arcTo(c.width,0,c.width,c.height,r);x.arcTo(c.width,c.height,0,c.height,r);x.arcTo(0,c.height,0,0,r);x.arcTo(0,0,c.width,0,r);x.fill();x.lineWidth=5;x.strokeStyle=col;x.stroke();x.fillStyle="#fff";x.font="700 "+(c.height*.38)+"px system-ui,Arial";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,c.width/2,c.height/2+2);return new RB3.T.CanvasTexture(c)}
-function cityOpen(){
+function cityOpen(world){
  if(!(window.RB3&&RB3.ok)){alert("Η συσκευή σου δεν υποστηρίζει 3D (WebGL).");return}
- cityClose();const T=RB3.T,c=get(),got=grants(c);put(c);
- const root=document.createElement("div");root.id="cityv";root.innerHTML=`<div class="cyl" id="cld">Φορτώνει η Ηλεκτρούπολη…</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="560" height="224"></canvas>⚡ Φωτισμένα σπίτια <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
+ cityClose();const SP=world==="space",T=RB3.T,c=get(),got=grants(c);put(c);
+ if(SP){PZ.thm=PZ_LATER.thm;PZ.fld=PZ_LATER.fld}else{delete PZ.thm;delete PZ.fld}
+ const SPOS={thm:[-34,-40],fld:[34,-40]},D2=DIST.filter(d=>SP?LATER[d[0]]:!LATER[d[0]]).map(d=>SP?[d[0],d[1],d[2],SPOS[d[0]][0],SPOS[d[0]][1]]:d);
+ const root=document.createElement("div");root.id="cityv";root.innerHTML=`<div class="cyl" id="cld">${SP?"Φορτώνει ο Διαστημικός Σταθμός…":"Φορτώνει η Ηλεκτρούπολη…"}</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="560" height="224"></canvas>⚡ ${SP?"Ενεργές μονάδες":"Φωτισμένα σπίτια"} <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
  document.body.appendChild(root);
  const cv=root.querySelector("canvas.cyc");let R;
  try{R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false});}catch(e){cityClose();alert("Δεν μπόρεσε να ξεκινήσει το 3D.");return}
  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.5,400);
- const hemi=new T.HemisphereLight(0x8fb4ff,0x1a2a3a,.8),moon=new T.DirectionalLight(0x9db8ff,.55);moon.position.set(-30,60,20);sc.add(hemi,moon);
- sc.background=new T.Color(0x06122a);sc.fog=new T.FogExp2(0x06122a,.011);
+ const hemi=new T.HemisphereLight(SP?0xc4ceff:0x8fb4ff,SP?0x20263a:0x1a2a3a,.8),moon=new T.DirectionalLight(0x9db8ff,.55);moon.position.set(-30,60,20);sc.add(hemi,moon);
+ const BG0=SP?0x02040b:0x06122a,BG1=SP?0x0b1a3a:0x2a3f6e;sc.background=new T.Color(BG0);sc.fog=new T.FogExp2(BG0,SP?.006:.011);
  const M=(col,r,rest)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:r==null?.85:r,metalness:.05},rest||{}));
  const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);(p||sc).add(m);return m};
  /* μοντέλα Kenney (CC0) */
- const KN={};const kload=p=>KN[p]||(KN[p]=RB3.gltf((p.startsWith("space/")?"":"city/")+p+".glb").then(g=>{g.scene.traverse(o=>{if(o.material&&o.material.map){o.material.map.magFilter=1003;o.material.map.minFilter=1003}});return g.scene}));
+ const KN={};const kload=p=>KN[p]||(KN[p]=RB3.gltf((/^(space|station)\//.test(p)?"":"city/")+p+".glb").then(g=>{g.scene.traverse(o=>{if(o.material&&o.material.map){o.material.map.magFilter=1003;o.material.map.minFilter=1003}});return g.scene}));
  const kput=(p,x,z,ry,sc_,par)=>kload(p).then(o=>{const c=T.clone(o);c.position.set(x,0,z);c.rotation.y=ry||0;c.scale.setScalar(sc_);(par||sc).add(c);return c}).catch(()=>null);
+ const solids=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ if(SP){
+  add(new T.PlaneGeometry(400,300),M(0x070b16,1),0,-.7,-20).rotation.x=-Math.PI/2;
+  for(let i=0,x=-72;x<=72;x+=8,i++)for(let j=0,z=-56;z<=8;z+=8,j++)kput((i+j)%2?"station/floor":"station/floor-panel",x,z,0,8).then(c=>{if(c){c.scale.set(8,2,8);c.position.y=-.6;c.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.color.set(0x5d6684)}})}});
+  for(let x=-72;x<=72;x+=8)kput("station/rail",x,9,0,8).then(c=>{if(c)c.position.y=0});
+  const pr=[["station/container-wide",6],["station/container-tall",6],["station/pipe",9],["station/computer-wide",5]];
+  for(let i=0,x=-66;x<=66;x+=11,i++){const p=pr[i%pr.length];kput(p[0],x,-52,rnd()*.4-.2,p[1]);solids.push([x,-52,3])}
+  const pts=new Float32Array(1800);for(let i=0;i<600;i++){const r=220+rnd()*60,a=rnd()*6.28,b=(rnd()-.2)*1.3;pts[i*3]=Math.cos(a)*r;pts[i*3+1]=Math.abs(Math.sin(b))*r*.8+10;pts[i*3+2]=-Math.abs(Math.sin(a))*r-40}
+  const pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pts,3));sc.add(new T.Points(pg,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false})));
+  [["station/planet3.png",-70,70,-190,150],["station/planet6.png",95,45,-170,60]].forEach(q=>new T.TextureLoader().load(q[0],t=>{t.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:t,fog:false,transparent:true}));sp.scale.set(q[4],q[4],1);sp.position.set(q[1],q[2],q[3]);sc.add(sp)}));
+ }else{
  add(new T.PlaneGeometry(320,240),M(0x16251d,1),0,0,0).rotation.x=-Math.PI/2;
  for(let x=-128;x<=128;x+=8)kput(Math.abs(Math.abs(x)-32)<1?"road/road-crossroad":"road/road-straight",x,0,0,8);
  [-32,32].forEach(x=>{for(let z=-72;z<=72;z+=8)if(z)kput("road/road-straight",x,z,Math.PI/2,8)});
  /* δέντρα και κτίρια φόντου */
- let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const solids=[];
  for(let i=0;i<70;i++){const x=(rnd()-.5)*210,z=(rnd()-.5)*150;if(Math.abs(z)<9||Math.abs(Math.abs(x)-32)<7||Math.abs(z)>40&&Math.abs(z)<62)continue;
   kput(rnd()<.6?"sub/tree-large":"sub/tree-small",x,z,rnd()*6,7+rnd()*3);solids.push([x,z,1.1])}
  const BG=["com/building-skyscraper-a","com/building-skyscraper-c","com/building-skyscraper-e","com/building-a","com/building-f","com/building-k"],IN=["ind/building-a","ind/building-d","ind/building-g","ind/windmill","ind/water-tower","ind/building-m","ind/chimney-large","ind/building-p"];
  for(let i=0,x=-110;x<=110;x+=15.5,i++){if(Math.abs(Math.abs(x)-32)<9)continue;if(Math.abs(x)>14)kput(BG[i%BG.length],x,-60,0,6);kput(IN[i%IN.length],x,62,Math.PI,5)}
+ }
  /* πινακίδες περιοχών */
- const labs=[];DIST.forEach(d=>{const lab=new T.Sprite(new T.SpriteMaterial({map:labelTex(d[1],d[2]),depthWrite:false,fog:false}));lab.scale.set(26,6.5,1);lab.position.set(d[3],17,d[4]);sc.add(lab);labs.push(lab)});
+ const labs=[];D2.forEach(d=>{const lab=new T.Sprite(new T.SpriteMaterial({map:labelTex(d[1],d[2]),depthWrite:false,fog:false}));lab.scale.set(26,6.5,1);lab.position.set(d[3],17,d[4]);sc.add(lab);labs.push(lab)});
  /* σπίτια */
  const HT=["building-type-a","building-type-c","building-type-e","building-type-g","building-type-i","building-type-k","building-type-m","building-type-o","building-type-q","building-type-b","building-type-d","building-type-h","building-type-j","building-type-l","building-type-n","building-type-p","building-type-r","building-type-t"];const gt=glowTex(),houses=[],HC=["#c9b8a3","#9fb8c9","#c9a3a3","#b5c9a3","#d1c27f","#a9a3c9"];
  const winOff=M(0x1b2a3a,.4,{emissive:0x000000}),roofM=M(0x5b3b34,.9);
  function mkHouse(w,k,x,z,rot,vi,hasP){
   const g=new T.Group(),mats={win:winOff.clone(),bulb:M(0x444444,.4,{emissive:0x000000})};
-  const ph=new T.Group();g.add(ph);
+  const ph=new T.Group();g.add(ph);if(SP)ph.visible=false;
   add(new T.BoxGeometry(8,4.4,6.4),M(HC[vi%HC.length]),0,2.2,0,ph);
   const rf=add(new T.ConeGeometry(6.2,2.8,4),roofM,0,5.8,0,ph);rf.rotation.y=Math.PI/4;rf.scale.set(1.05,1,.86);
   add(new T.BoxGeometry(1.3,2.4,.25),M(0x3b2a22),-.9,1.2,3.25,ph);
@@ -113,28 +126,38 @@ function cityOpen(){
   const led=add(new T.SphereGeometry(.12,8,6),new T.MeshBasicMaterial({color:0xff4f4f}),3.0,1.75,3.4,g);
   const bulb=add(new T.SphereGeometry(.3,10,8),mats.bulb,6,4.3,4.6,g);const pole=add(new T.CylinderGeometry(.1,.12,4.2,6),M(0x3a3f47),6,2.1,4.6,g);
   const bm=[];
-  kput("sub/"+HT[vi%HT.length],0,0,0,6,g).then(o=>{if(!o)return;ph.visible=false;o.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.emissiveMap=m.material.map;m.material.emissive.set(0);m.material.emissiveIntensity=.35;bm.push(m.material)}});H.bm=bm;setLit(H,H.lit)});
-  kput("road/light-square",6,4.6,0,8,g).then(o=>{if(o)pole.visible=false});
+  const mkm=(o,x,y,z,ry,sx,sy,sz)=>{if(!o)return;const c=T.clone(o);c.position.set(x,y,z);c.rotation.y=ry||0;c.scale.set(sx,sy==null?sx:sy,sz==null?sx:sz);g.add(c);c.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.emissiveMap=m.material.map;m.material.emissive.set(0);m.material.emissiveIntensity=.35;bm.push(m.material)}});H.bm=bm;setLit(H,H.lit)};
+  if(SP){bulb.visible=false;pole.visible=false;box.visible=false;led.position.set(2.2,3.1,3.6);
+   const PM=[["floor-panel",-2,0,-2,0,4,1.5,4],["floor-panel",2,0,-2,0,4,1.5,4],["floor-panel",-2,0,2,0,4,1.5,4],["floor-panel",2,0,2,0,4,1.5,4],["wall-window",-2,.4,-3.5,0,4],["wall",2,.4,-3.5,0,4],["wall",-3.5,.4,-1.2,1.5708,4],["wall-window",-3.5,.4,2.8,1.5708,4],["wall",3.5,.4,-1.2,1.5708,4],["wall",3.5,.4,2.8,1.5708,4],["computer-system",-1.6,.6,-2.2,0,3],["table-large",1.6,.6,-1.2,0,2.4],["table-display-planet",1.6,1.55,-1.2,0,3],["chair",-.2,.6,.6,3.14,3],["computer-wide",2.2,.6,3.0,3.14,2.4]];
+   PM.forEach(p=>kload("station/"+p[0]).then(o=>mkm(o,p[1],p[2],p[3],p[4],p[5],p[6],p[7])).catch(()=>{}))}
+  else{kput("sub/"+HT[vi%HT.length],0,0,0,6,g).then(o=>{if(!o)return;ph.visible=false;o.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.emissiveMap=m.material.map;m.material.emissive.set(0);m.material.emissiveIntensity=.35;bm.push(m.material)}});H.bm=bm;setLit(H,H.lit)});
+  kput("road/light-square",6,4.6,0,8,g).then(o=>{if(o)pole.visible=false})}
   const gl=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));gl.scale.set(11,11,1);gl.position.set(6,4.3,4.6);g.add(gl);
   const wg=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));wg.scale.set(14,8,1);wg.position.set(.4,2.7,4.2);g.add(wg);
   g.position.set(x,0,z);g.rotation.y=rot;sc.add(g);
   const s=Math.sin(rot),co=Math.cos(rot),fx0=x+s*6.4,fz0=z+co*6.4;
   const H={id:w+k,w,k,g,mats,gl,wg,led,x:fx0,z:fz0,hasP,bm:[]};solids.push([x,z,5.4]);houses.push(H);return H}
- DIST.forEach((d,di)=>{const top=d[4]<0;for(let k=0;k<3;k++){mkHouse(d[0],k,d[3]+(k-1)*17,top?-14:14,top?0:Math.PI,di*3+k,!!PZ[d[0]])}});
+ D2.forEach((d,di)=>{const top=d[4]<0;for(let k=0;k<3;k++){mkHouse(d[0],k,d[3]+(k-1)*17,top?-14:14,top?0:Math.PI,di*3+k,!!PZ[d[0]])}
+  const zz=top?-14:14,sg=top?1:-1;
+  for(let k=0;k<2;k++){const gx=d[3]+(k-.5)*17;
+   if(SP){[["station/container-wide",6,-1.8],["station/pipe",9,1.6],["station/container-tall",6,3]].forEach(([p,sz,dx],q)=>{kput(p,gx+dx,zz-1+q*1.5-(q===1?2:0),rnd()*.6-.3,sz);solids.push([gx+dx,zz,2.2])});kput("station/structure-barrier",gx,zz+4.5,0,4)}
+   else{kput("sub/tree-large",gx-1.8,zz-1+rnd()*3,rnd()*6,8+rnd()*2);kput("sub/tree-small",gx+2,zz+1+rnd()*2,rnd()*6,8);[-2.2,2.2].forEach(dx=>kput("sub/fence-low",gx+dx,zz+sg*5.2,0,7));solids.push([gx-1.8,zz,1.2],[gx+2,zz+1,1.2])}}
+  if(!SP)for(let k=0;k<3;k++){const hx=d[3]+(k-1)*17;kput("sub/tree-small",hx-3.6,zz-sg*7,rnd()*6,8);kput("sub/tree-large",hx+3.6,zz-sg*8,rnd()*6,8.5);kput("sub/planter",hx+1,zz+sg*4.8,0,6);kput("sub/path-stones-short",hx-.9,zz+sg*6.4,0,6)}
+});
 
  /* πύραυλος: χτίζεται όσο ανάβουν τα σπίτια */
- const PAD=[0,-60],RS=5;add(new T.CylinderGeometry(10,11,.5,28),M(0x3a4150,.8),PAD[0],.25,PAD[1]);add(new T.CylinderGeometry(7,7,.55,28),M(0x2a303c,.9),PAD[0],.27,PAD[1]);solids.push([PAD[0],PAD[1],6.5]);
- const flood=new T.PointLight(0xdfe9ff,900,60,1.4);flood.position.set(PAD[0],16,PAD[1]+16);sc.add(flood);const rg=new T.Group();rg.position.set(PAD[0],.5,PAD[1]);sc.add(rg);
+ const PAD=SP?[0,-900]:[0,-60],RS=5;add(new T.CylinderGeometry(10,11,.5,28),M(0x3a4150,.8),PAD[0],.25,PAD[1]);add(new T.CylinderGeometry(7,7,.55,28),M(0x2a303c,.9),PAD[0],.27,PAD[1]);solids.push([PAD[0],PAD[1],6.5]);
+ const flood=new T.PointLight(0xdfe9ff,900,60,1.4);flood.position.set(PAD[0],16,PAD[1]+16);if(!SP)sc.add(flood);const rg=new T.Group();rg.position.set(PAD[0],.5,PAD[1]);sc.add(rg);
  const ghostM=new T.MeshBasicMaterial({color:0x4de3ff,transparent:true,opacity:.2,depthWrite:false,fog:false});
  const STG=[[["rocket_baseA",0],["rocket_finsA",0]],[["rocket_fuelA",1.6]],[["rocket_sidesA",2.1]],[["rocket_topA",3.1]]],stages=STG.map(()=>({real:new T.Group(),ghost:new T.Group()}));
  const flame=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));flame.scale.set(18,26,1);flame.position.set(0,-2,0);rg.add(flame);
- STG.forEach((parts,i)=>{rg.add(stages[i].real,stages[i].ghost);parts.forEach(([n,y])=>kload("space/"+n).then(o=>{const a=T.clone(o),b=T.clone(o);[a,b].forEach(m=>{m.scale.setScalar(RS);m.position.set(-2*RS,y*RS,-1.5*RS)});b.traverse(m=>{if(m.isMesh)m.material=ghostM});stages[i].real.add(a);stages[i].ghost.add(b)}))});
+ STG.forEach((parts,i)=>{rg.add(stages[i].real,stages[i].ghost);if(!SP)parts.forEach(([n,y])=>kload("space/"+n).then(o=>{const a=T.clone(o),b=T.clone(o);[a,b].forEach(m=>{m.scale.setScalar(RS);m.position.set(-2*RS,y*RS,-1.5*RS)});b.traverse(m=>{if(m.isMesh)m.material=ghostM});stages[i].real.add(a);stages[i].ghost.add(b)}))});
  const frac=()=>{const c=get();let n=0,t=0;houses.forEach(H=>{if(H.hasP){t++;if(c.lit[H.id])n++}});return t?n/t:0};
  const built=()=>{const c=get();return c.launched?0:Math.floor(frac()*4+1e-6)};
  const rk=()=>{const c=get(),b=built();stages.forEach((s2,i)=>{s2.real.visible=!c.launched&&i<b;s2.ghost.visible=!c.launched&&i>=b});rg.visible=!c.launched||!!C&&!!C.launching};
  const setLit=(H,on,anim)=>{H.lit=on;H.mats.win.emissive.set(on?0xffc255:0x000000);H.mats.win.emissiveIntensity=on?.9:0;H.mats.bulb.emissive.set(on?0xffe9a0:0x000000);H.mats.bulb.emissiveIntensity=on?2.4:0;H.gl.material.opacity=on?.9:0;H.wg.material.opacity=on?.55:0;H.led.material.color.set(on?0x4dff88:0xff4f4f);(H.bm||[]).forEach(m=>{m.color.set(on?0xffffff:0x707c96);m.emissive.set(on?0xffa850:0x000000)})};
  const refresh=()=>{const c=get();let n=0,tot=0;houses.forEach(H=>{const on=!!c.lit[H.id];setLit(H,on);if(H.hasP){tot++;if(on)n++}});
-  const f=tot?n/tot:0;hemi.intensity=.8+.9*f;moon.intensity=.55+.5*f;const col=new T.Color(0x06122a).lerp(new T.Color(0x2a3f6e),f*.8);sc.background=col;sc.fog.color=col;
+  const f=tot?n/tot:0;hemi.intensity=SP?.3+.6*f:.8+.9*f;moon.intensity=SP?.25+.4*f:.55+.5*f;const col=new T.Color(BG0).lerp(new T.Color(BG1),f*.8);sc.background=col;sc.fog.color=col;
   rk();root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
  refresh();
  /* ρομπότ */
@@ -151,20 +174,20 @@ function cityOpen(){
  let near=null;const cac=root.querySelector("#cac"),cgo=root.querySelector("#cgo"),chn=root.querySelector("#chn");
  root.querySelector("#cbk").onclick=()=>{cityClose();home()};
  root.querySelector("#ckit").onclick=()=>kitSheet();
- cgo.onclick=()=>{if(near&&near.pad){if(near.ok&&!C.launching){C.launching={t:0};C.nk=null;cac.style.display="none"}return}if(near&&near.ok)mission(near.H)};
+ cgo.onclick=()=>{if(near&&near.pad){if(near.travel){cityClose();cityOpen("space");return}if(near.ok&&!C.launching){C.launching={t:0};C.nk=null;cac.style.display="none"}return}if(near&&near.ok)mission(near.H)};
  /* χάρτης πάνω: ξεκλειδώνεται σιγά σιγά */
  const mp=root.querySelector("#cmap"),mx=mp.getContext("2d");
- const drawMap=()=>{const W=mp.width,Hh=mp.height,X=x=>(x+95)/190*W,Z=z=>(z+66)/132*Hh,c=get();
+ const drawMap=()=>{const W=mp.width,Hh=mp.height,X=x=>(x+95)/190*W,Z=z=>SP?(z+66)/70*Hh:(z+66)/132*Hh,c=get();
   mx.clearRect(0,0,W,Hh);mx.fillStyle="#04141f";mx.fillRect(0,0,W,Hh);
-  mx.fillStyle="#2b3548";mx.fillRect(0,Z(-4),W,Z(4)-Z(-4));[-32,32].forEach(x=>mx.fillRect(X(x-4),0,X(x+4)-X(x-4),Hh));
-  DIST.forEach(d=>{const x0=X(d[3]-30),x1=X(d[3]+30),z0=Z(d[4]-22),z1=Z(d[4]+22),s=stars(d[0]);
-   const open=!LATER[d[0]]&&(s>0||houses.some(H=>H.w===d[0]&&c.lit[H.id]));
+  if(!SP){mx.fillStyle="#2b3548";mx.fillRect(0,Z(-4),W,Z(4)-Z(-4));[-32,32].forEach(x=>mx.fillRect(X(x-4),0,X(x+4)-X(x-4),Hh))}
+  D2.forEach(d=>{const x0=X(d[3]-30),x1=X(d[3]+30),z0=Z(d[4]-22),z1=Z(d[4]+22),s=stars(d[0]);
+   const open=(SP||!LATER[d[0]])&&(s>0||houses.some(H=>H.w===d[0]&&c.lit[H.id]));
    mx.fillStyle=open?d[2]+"33":"#0a1018";mx.fillRect(x0,z0,x1-x0,z1-z0);mx.strokeStyle=open?d[2]:"#1d2a3a";mx.lineWidth=3;mx.strokeRect(x0,z0,x1-x0,z1-z0);
    mx.textAlign="center";mx.textBaseline="middle";
-   if(!open){mx.fillStyle="#3b4a62";mx.font="700 34px system-ui";mx.fillText(LATER[d[0]]?"🚧":"🔒",(x0+x1)/2,(z0+z1)/2)}
+   if(!open){mx.fillStyle="#3b4a62";mx.font="700 34px system-ui";mx.fillText(LATER[d[0]]&&!SP?"🚧":"🔒",(x0+x1)/2,(z0+z1)/2)}
    else{mx.fillStyle="#fff";mx.font="700 13px system-ui";mx.fillText(d[1],(x0+x1)/2,z0+16);
     houses.filter(H=>H.w===d[0]).forEach(H=>{const hx=X(H.g.position.x),hz=Z(H.g.position.z),on=c.lit[H.id],un=s>=H.k+1;mx.beginPath();mx.arc(hx,hz,9,0,7);if(on){mx.fillStyle="#ffe27a";mx.fill();mx.shadowColor="#ffe27a";mx.shadowBlur=12;mx.fill();mx.shadowBlur=0}else if(un){mx.strokeStyle="#fff";mx.lineWidth=3;mx.stroke()}else{mx.fillStyle="#3b4a62";mx.fill()}})}});
-  mx.font="26px system-ui";mx.textAlign="center";mx.textBaseline="middle";mx.fillText(c.launched?"✨":"🚀",X(PAD[0]),Z(PAD[1]));
+  mx.font="26px system-ui";mx.textAlign="center";mx.textBaseline="middle";if(!SP)mx.fillText(c.launched?"✨":"🚀",X(PAD[0]),Z(PAD[1]));
   mx.beginPath();mx.arc(X(pl.x),Z(pl.z),9,0,7);mx.fillStyle="#ff5ca8";mx.fill();mx.lineWidth=3;mx.strokeStyle="#fff";mx.stroke()};
  let mfc=0;
  /* οριζόντιος προσανατολισμός */
@@ -179,14 +202,14 @@ function cityOpen(){
   const run=Math.min(1,L);pl.vx=ix*8.5*sp;pl.vz=iz*8.5*sp;
   if(sp){pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;const a=Math.atan2(ix,iz);let d=a-pl.ry;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;pl.ry+=d*Math.min(1,dt*12)}
   solids.forEach(s=>{const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
-  pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z));
+  if(SP){pl.x=Math.max(-70,Math.min(70,pl.x));pl.z=Math.max(-52,Math.min(7,pl.z))}else{pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z))}
   if(bot){bot.obj.position.set(pl.x,0,pl.z);bot.obj.rotation.y=pl.ry;bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
   sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h,ly=C.lk||0,kz=Math.max(0,Math.min(1,(36-Math.hypot(sx-PAD[0],sz-PAD[1]))/18));cam.position.set(sx,(ls?15:19)+ly*.35+kz*20,sz+(ls?17:22)+kz*14);cam.lookAt(sx,ly*.55+kz*17,sz-2);labs.forEach(l=>l.visible=kz<.05);
-  if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;toast("🚀 Ο πύραυλος εκτοξεύτηκε! Ο Διαστημικός Σταθμός σε περιμένει σύντομα…")}}
+  if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;cityClose();cityOpen("space");setTimeout(()=>toast("🛰️ Καλώς ήρθες στον Διαστημικό Σταθμό!"),700);return}}
   /* κοντινό σπίτι */
   let best=null,bd=7.5;houses.forEach(H=>{const d=Math.hypot(pl.x-H.x,pl.z-H.z);if(d<bd){bd=d;best=H}});
   const c2=get(),dp=Math.hypot(pl.x-PAD[0],pl.z-PAD[1]),onpad=dp<17&&!C.launching;const kk=onpad?"pad:"+built()+":"+(c2.launched?1:0):best?best.id+":"+(c2.lit[best.id]?1:0)+":"+stars(best.w):"";
-  if(kk!==C.nk){C.nk=kk;if(onpad){const ok=frac()>=.999&&!c2.launched;near={pad:1,ok};cgo.textContent=c2.launched?"✅ Εκτοξεύτηκε":ok?"🚀 Εκτόξευση!":"🚧 Ο πύραυλος χτίζεται";cgo.disabled=!ok;cgo.style.opacity=ok?1:.55;chn.textContent=c2.launched?"Το ταξίδι στο διάστημα συνεχίζεται σύντομα.":ok?"Όλα τα σπίτια έχουν φως. Ο πύραυλος είναι έτοιμος!":"Κομμάτια πυραύλου: "+built()+"/4. Άναψε σπίτια για να χτιστεί.";cac.style.display="block"}else if(!best){near=null;cac.style.display="none"}else{const need=best.k+1,s=stars(best.w);let ok=false,tx="",hn="";
+  if(kk!==C.nk){C.nk=kk;if(onpad){const ok=frac()>=.999&&!c2.launched;near={pad:1,ok:ok||!!c2.launched,travel:!!c2.launched};cgo.textContent=c2.launched?"🛰️ Στον Διαστημικό Σταθμό":ok?"🚀 Εκτόξευση!":"🚧 Ο πύραυλος χτίζεται";cgo.disabled=!(ok||c2.launched);cgo.style.opacity=(ok||c2.launched)?1:.55;chn.textContent=c2.launched?"Ο πύραυλος έφυγε. Ο Βολτ σε περιμένει στον σταθμό.":ok?"Όλα τα σπίτια έχουν φως. Ο πύραυλος είναι έτοιμος!":"Κομμάτια πυραύλου: "+built()+"/4. Άναψε σπίτια για να χτιστεί.";cac.style.display="block"}else if(!best){near=null;cac.style.display="none"}else{const need=best.k+1,s=stars(best.w);let ok=false,tx="",hn="";
     if(!best.hasP){tx="🚧 Σύντομα";hn="Νέες αποστολές σε αυτή την περιοχή θα έρθουν σύντομα."}
     else if(c2.lit[best.id]){tx="✅ Αναμμένο";hn="Αυτό το σπίτι έχει ήδη ρεύμα. Πήγαινε στο επόμενο!"}
     else if(s<need){tx="🔒 Ο Βολτ δεν είναι έτοιμος";hn="Κέρδισε "+need+"★ στο κεφάλαιο «"+DIST.find(d=>d[0]===best.w)[1]+"» για να μάθει."}
@@ -199,11 +222,11 @@ function cityOpen(){
  window.__city={pl,houses,get:()=>C};
 }
 function cityClose(){if(!C)return;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
-function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";(C&&C.root||document.body).appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- κιτ ---------- */
 function kitSheet(){const c=get(),ks=Object.keys(c.inv).filter(k=>c.inv[k]>0).sort();const d=document.createElement("div");d.id="cm";
  d.innerHTML=`<h2>🎒 Το κιτ του Βολτ</h2><p>Κάθε ★ που κερδίζεις στα τεστάκια δίνει νέα εξαρτήματα. Τα χρησιμοποιείς στα σπίτια της πόλης.</p><div class="cmo">${ks.map(k=>`<button disabled><span style="font-size:22px">${ICO(k)}</span><br>${NAMEOF(k)}<small>× ${c.inv[k]}</small></button>`).join("")||"<p>Το κιτ είναι άδειο.</p>"}</div><button class="btn primary" id="cmx">Εντάξει</button>`;
- document.body.appendChild(d);d.querySelector("#cmx").onclick=()=>d.remove()}
+ (C&&C.root||document.body).appendChild(d);d.querySelector("#cmx").onclick=()=>d.remove()}
 /* ---------- σχεδίαση κυκλωμάτων ---------- */
 function setup(cv){const dpr=Math.min(devicePixelRatio||1,2),W=320,H=180;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return x}
 function lamp(x,cx,cy,state){const col={off:"#2a3b3b",dim:"#8d7b35",ok:"#ffe27a",burn:"#ffffff"}[state]||"#2a3b3b";
@@ -249,7 +272,7 @@ function mission(H){const m=PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
  const optsHtml=()=>m.k==="mc"?`<div class="cmo">${m.opts.map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join("")}</div>`:m.k==="conn"?`<div class="cmo"><button data-o="ser"><canvas id="cs" width="160" height="90" style="margin:0;max-width:100%"></canvas>Σε σειρά</button><button data-o="par"><canvas id="cp" width="160" height="90" style="margin:0;max-width:100%"></canvas>Παράλληλα</button></div>`
   :`<div class="cmo">${m.opts.map(v=>{const id=ik(m.k==="fuse"?"f":m.k==="res"?"r":"b",v),n=(get().inv[id]||0);return`<button data-o="${v}" ${n>0?"":"disabled"}><span style="font-size:20px">${ICO(id)}</span><br>${fx(v)} ${unit}<small>× ${n}</small></button>`}).join("")}</div>`;
  d.innerHTML=`<h2>🏠 ${m.t}</h2><p>${m.story}</p>${loan?`<p style="color:var(--glow);font-size:13px">📦 Το κέντρο ελέγχου σου έστειλε ένα εξάρτημα που έλειπε από το κιτ.</p>`:""}<canvas id="cvm" style="height:auto"></canvas>${optsHtml()}<div id="cmfb"></div><button class="btn primary" id="cmgo" disabled>Βάλε το εξάρτημα</button><button class="btn" id="cmx" style="margin-top:8px;background:#0e403c;color:var(--text)">‹ Πίσω στην πόλη</button>`;
- document.body.appendChild(d);const cvm=d.querySelector("#cvm"),fb=d.querySelector("#cmfb"),go=d.querySelector("#cmgo");
+ (C&&C.root||document.body).appendChild(d);const cvm=d.querySelector("#cvm"),fb=d.querySelector("#cmfb"),go=d.querySelector("#cmgo");
  const redraw=(state,ch)=>{if(m.k==="mc")drawMC(cvm,m,state==="sel"?ch:(state==="ok"?m.opts.findIndex(o=>o[1]):null));else if(m.k==="conn"){cvm.style.display="none";const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser",state==="ser"?"dim":"off");drawConn(p,"par",state==="par"?"ok":"off")}else if(m.k==="fuse")drawFuse(cvm,m,ch,state);else draw(cvm,m,state,ch)};
  redraw("off",null);if(m.k==="mc")redraw("sel",null);if(m.k==="conn"){const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser","off");drawConn(p,"par","off")}
  d.querySelectorAll(".cmo button").forEach(b=>b.onclick=()=>{if(done)return;sel=b.dataset.o;d.querySelectorAll(".cmo button").forEach(x=>x.classList.toggle("on",x===b));go.disabled=false;fb.innerHTML="";if(m.k==="mc")redraw("sel",+sel);else if(m.k!=="conn")redraw("off",+sel)});
@@ -267,5 +290,5 @@ function mission(H){const m=PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
    try{st.set("bonus:"+P.code,bonusXP()+15)}catch(e){}
    go.textContent="Συνέχεια ⚡";go.disabled=false;go.onclick=()=>{d.remove();if(C){C.refresh();try{buzz(40)}catch(e){}}}}
   else{go.disabled=true;setTimeout(()=>{if(!done)go.disabled=sel==null},700)}}}
-window.cityOpen=cityOpen;window.cityClose=cityClose;
+window.cityToast=toast;window.cityOpen=cityOpen;window.cityClose=cityClose;
 })();
