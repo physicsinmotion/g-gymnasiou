@@ -89,25 +89,29 @@ function expMenu(){stop();
  $.innerHTML=top("Πείραμα: προέβλεψε και σύρε")+`<p>Πρώτα προέβλεψε τι θα γίνει. Μετά σύρε το ρυθμιστικό και δες.</p>
  <button class="chb" id="e1" style="background:linear-gradient(135deg,#0d4a45,#1fbfa8)"><span style="font-size:28px">📈</span><div><b>Νόμος του Ωμ</b><small>Τάση και ένταση</small></div></button>
  <button class="chb" id="e2" style="background:linear-gradient(135deg,#12544e,#8be3d4);color:#04201f"><span style="font-size:28px">🕰️</span><div><b>Εκκρεμές</b><small>Μήκος και περίοδος</small></div></button>
+ <button class="chb" id="e4" style="background:linear-gradient(135deg,#0d4a45,#ff8fc4);color:#04201f"><span style="font-size:28px">🧲</span><div><b>Δύναμη Coulomb</b><small>Φορτία, απόσταση, έλξη και άπωση</small></div></button>
  <button class="chb" id="e3" style="background:linear-gradient(135deg,#7a1d4a,#ff5ca8)"><span style="font-size:28px">🔊</span><div><b>Ήχος</b><small>Συχνότητα, περίοδος, μήκος κύματος</small></div></button>`;
- $$("lbk").onclick=back(labOpen);$$("e1").onclick=()=>exp("ohm");$$("e2").onclick=()=>exp("pen");$$("e3").onclick=()=>exp("snd")}
+ $$("lbk").onclick=back(labOpen);$$("e1").onclick=()=>exp("ohm");$$("e2").onclick=()=>exp("pen");$$("e3").onclick=()=>exp("snd");$$("e4").onclick=()=>exp("cou")}
 const EX={
  ohm:{t:"Νόμος του Ωμ",q:"Ο αντιστάτης είναι 10 Ω. Αν διπλασιάσω την τάση, η ένταση του ρεύματος:",o:["Διπλασιάζεται","Υποδιπλασιάζεται","Μένει ίδια"],a:0,
   ex:"Ανάλογο: I = V/R. Με R σταθερή, διπλή τάση δίνει διπλό ρεύμα. Η γραφική παράσταση είναι ευθεία που περνά από την αρχή.",min:0,max:12,step:.5,val:3,lab:v=>"Τάση V = "+fx(v)+" V"},
  pen:{t:"Εκκρεμές",q:"Αν μεγαλώσω το μήκος του νήματος, η περίοδος του εκκρεμούς:",o:["Μεγαλώνει","Μικραίνει","Μένει ίδια"],a:0,
   ex:"Όσο πιο μακρύ το νήμα, τόσο πιο αργά ταλαντώνεται. Προσοχή: για διπλάσια περίοδο χρειάζεται τετραπλάσιο μήκος. Η μάζα δεν παίζει ρόλο.",min:.25,max:4,step:.25,val:1,lab:v=>"Μήκος L = "+fx(v)+" m"},
+ cou:{t:"Δύναμη Coulomb",q:"Αν διπλασιάσω την απόσταση ανάμεσα στα δύο φορτία, η δύναμη:",o:["Γίνεται το ένα τέταρτο","Γίνεται η μισή","Γίνεται διπλάσια"],a:0,
+  ex:"Η δύναμη είναι αντιστρόφως ανάλογη του τετραγώνου της απόστασης: διπλή απόσταση δίνει 1/4 της δύναμης. Ομώνυμα φορτία απωθούνται, ετερώνυμα έλκονται.",min:1,max:4,step:.5,val:2,lab:v=>"Απόσταση r = "+fx(v)+" cm"},
  snd:{t:"Ήχος",q:"Αν αυξήσω τη συχνότητα, ο ήχος γίνεται:",o:["Πιο οξύς (ψηλός)","Πιο βαρύς (χαμηλός)","Ίδιος"],a:0,
   ex:"Μεγάλη συχνότητα σημαίνει οξύς ήχος και μικρή περίοδος. Το μήκος κύματος λ = υ/f μικραίνει. Στον αέρα υ = 340 m/s.",min:100,max:1000,step:50,val:300,lab:v=>"Συχνότητα f = "+v+" Hz"}};
-function exp(k){stop();const E=EX[k];let sv=E.val,pr=-1,ph=0;
+function exp(k){stop();const E=EX[k];let sv=E.val,pr=-1,ph=0,sg=1;
  const render=()=>{const un=pr>=0;
   $.innerHTML=top(E.t)+`<div class="lbm"><span class="e">🤖</span><div><b>Πρόβλεψη</b><p>${esc(E.q)}</p></div></div>
   <div class="lbr">${E.o.map((t,i)=>`<button class="lch${pr===i?" on":""}" data-p="${i}" ${un?"disabled":""} style="flex:1 1 100%;text-align:left">${esc(t)}</button>`).join("")}</div>
   ${un?`<div class="${pr===E.a?"lok":"lbad"}">${pr===E.a?"⚡ Σωστά! ":"Δοκίμασε να δεις. "}${esc(E.ex)}</div>`:""}
   <div class="lbx" style="${un?"":"opacity:.45;pointer-events:none"}"><canvas class="lbc" id="lcv" width="340" height="200"></canvas>
   <div style="font-weight:800;margin:8px 0 2px" id="lbl">${E.lab(sv)}</div><input class="lsl" id="lsl" type="range" min="${E.min}" max="${E.max}" step="${E.step}" value="${sv}">
-  <div class="lrd" id="lrd"></div>${k==="snd"?`<button class="btn primary" id="lpl">🔊 Άκουσε τον ήχο</button>`:""}</div>`;
+  ${k==="cou"?`<div class="lbr"><small>Φορτία</small><button class="lch${sg>0?" on":""}" data-s="1">Ομώνυμα (+ +)</button><button class="lch${sg<0?" on":""}" data-s="-1">Ετερώνυμα (+ −)</button></div>`:""}<div class="lrd" id="lrd"></div>${k==="snd"?`<button class="btn primary" id="lpl">🔊 Άκουσε τον ήχο</button>`:""}</div>`;
   $$("lbk").onclick=back(expMenu);
   $.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{pr=+b.dataset.p;render()});
+  $.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sg=+b.dataset.s;render()});
   $$("lsl").oninput=e=>{sv=+e.target.value;$$("lbl").textContent=E.lab(sv);if(LAB.osc&&k==="snd")LAB.osc.frequency.value=sv;info()};
   if($$("lpl"))$$("lpl").onclick=()=>{if(LAB.osc){stop2();$$("lpl").textContent="🔊 Άκουσε τον ήχο";return}try{const A=window.AudioContext||window.webkitAudioContext;LAB.ac=LAB.ac||new A();const o=LAB.ac.createOscillator(),gn=LAB.ac.createGain();o.type="sine";o.frequency.value=sv;gn.gain.value=.12;o.connect(gn);gn.connect(LAB.ac.destination);o.start();LAB.osc=o;$$("lpl").textContent="⏹ Σταμάτα"}catch(e){}};
   info();draw()};
@@ -115,6 +119,7 @@ function exp(k){stop();const E=EX[k];let sv=E.val,pr=-1,ph=0;
  const info=()=>{const r=$$("lrd");if(!r)return;
   if(k==="ohm")r.innerHTML=`<div>Τάση<b>${fx(sv)} V</b></div><div>Αντίσταση<b>10 Ω</b></div><div>Ένταση<b>${f2(sv/10)} A</b></div>`;
   else if(k==="pen"){const T=2*Math.PI*Math.sqrt(sv/9.8);r.innerHTML=`<div>Μήκος<b>${fx(sv)} m</b></div><div>Περίοδος<b>${f2(T)} s</b></div><div>Συχνότητα<b>${f2(1/T)} Hz</b></div>`}
+  else if(k==="cou")r.innerHTML=`<div>Απόσταση<b>${fx(sv)} cm</b></div><div>Δύναμη<b>${f2(1/(sv*sv))} F₀</b></div><div>Είδος<b>${sg>0?"Άπωση":"Έλξη"}</b></div>`;
   else r.innerHTML=`<div>Συχνότητα<b>${sv} Hz</b></div><div>Περίοδος<b>${f2(1000/sv)} ms</b></div><div>Μήκος κύματος<b>${f2(340/sv)} m</b></div>`};
  const draw=()=>{const cv=$$("lcv");if(!cv)return;const g=cv.getContext("2d"),W=340,H=200;
   const loop=()=>{if(!document.body.contains(cv))return;g.clearRect(0,0,W,H);ph+=.016;
@@ -126,6 +131,13 @@ function exp(k){stop();const E=EX[k];let sv=E.val,pr=-1,ph=0;
    else if(k==="pen"){const L=sv,T=2*Math.PI*Math.sqrt(L/9.8),th=.35*Math.cos(2*Math.PI*ph/T),len=30+L*37,px=W/2,py=14,bx=px+len*Math.sin(th),by=py+len*Math.cos(th);
     g.strokeStyle="#9bc7bf";g.lineWidth=3;g.beginPath();g.moveTo(px-30,py);g.lineTo(px+30,py);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(px,py);g.lineTo(bx,by);g.stroke();
     g.fillStyle="#ff5ca8";g.beginPath();g.arc(bx,by,12,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke()}
+   else if(k==="cou"){const cx=W/2,d=sv*34,x1=cx-d/2,x2=cx+d/2,y=95,F=1/(sv*sv),al=10+90*F;
+    const ch=(x,t,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,20,0,7);g.fill();g.fillStyle="#04201f";g.font="800 24px system-ui";g.textAlign="center";g.fillText(t,x,y+8)};
+    const ar=(x,dx)=>{g.strokeStyle="#b6ff5a";g.fillStyle="#b6ff5a";g.lineWidth=4;g.beginPath();g.moveTo(x,y+36);g.lineTo(x+dx,y+36);g.stroke();const u=dx>0?1:-1;g.beginPath();g.moveTo(x+dx,y+36);g.lineTo(x+dx-u*9,y+30);g.lineTo(x+dx-u*9,y+42);g.fill()};
+    g.setLineDash([4,4]);g.strokeStyle="#9bc7bf";g.lineWidth=1.5;g.beginPath();g.moveTo(x1,y-34);g.lineTo(x2,y-34);g.stroke();g.setLineDash([]);g.fillStyle="#e2fbf5";g.font="700 11px system-ui";g.textAlign="center";g.fillText("r",cx,y-40);
+    ch(x1,"+","#ff5ca8");ch(x2,sg>0?"+":"−",sg>0?"#ff5ca8":"#1fbfa8");
+    if(sg>0){ar(x1-24,-al);ar(x2+24,al)}else{ar(x1+24,al);ar(x2-24,-al)}
+    g.font="700 11px system-ui";g.fillStyle="#e2fbf5";g.textAlign="center";g.fillText("Το μήκος του βέλους δείχνει τη δύναμη",cx,H-10)}
    else{const f=sv,cyc=f/100*2,amp=Math.min(1,.55)*60;g.strokeStyle="#ff5ca8";g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=2){const y=H/2-amp*Math.sin((x/W)*cyc*2*Math.PI-ph*10*(f/300));x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
     g.fillStyle="#b6ff5a";const ix=0;g.fillStyle="#e2fbf5";g.font="700 11px system-ui";g.textAlign="left";g.fillText("Όσο πιο πυκνά τα κύματα, τόσο πιο οξύς ο ήχος",8,H-10)}
    LAB.raf=requestAnimationFrame(loop)};loop()};
