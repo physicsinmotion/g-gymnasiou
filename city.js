@@ -178,8 +178,9 @@ function cityOpen(world){
  /* αλληλεπίδραση */
  let near=null;const cac=root.querySelector("#cac"),cgo=root.querySelector("#cgo"),chn=root.querySelector("#chn");
  root.querySelector("#cbk").onclick=()=>{cityClose();home()};
- root.querySelector("#ckit").onclick=()=>kitSheet();
- cgo.onclick=()=>{if(near&&near.pad){if(near.travel){cityClose();cityOpen("space");return}if(near.ok&&!C.launching){C.launching={t:0};C.nk=null;cac.style.display="none"}return}if(near&&near.ok)mission(near.H)};
+ root.querySelector("#ckit").onclick=()=>{snd("tap",.5);kitSheet()};
+ {const mb=document.createElement("button");mb.id="cmu";mb.textContent=SMUTE?"🔇":"🔊";mb.style.cssText="position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:4;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;border-radius:14px;padding:8px 11px;font-size:16px";mb.onclick=()=>{SMUTE=!SMUTE;try{localStorage.setItem("pimMute",SMUTE?"1":"0")}catch(e){}mb.textContent=SMUTE?"🔇":"🔊";snd("tap",.5)};root.appendChild(mb)}
+ cgo.onclick=()=>{if(near&&near.pad){if(near.travel){cityClose();cityOpen("space");return}if(near.ok&&!C.launching){C.launching={t:0};snd("boom",.8);setTimeout(()=>snd("launch",.8),900);C.nk=null;cac.style.display="none"}return}if(near&&near.ok)mission(near.H)};
  /* χάρτης πάνω: ξεκλειδώνεται σιγά σιγά */
 const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
  const SHORT={bol:"Κεφ.1 Φορτίο",okk:"Κεφ.2 Ρεύμα",krou:"Κεφ.2 Ωμ",aer:"Κεφ.3 Ισχύς",thm:"Κεφ.4 Ταλαντώσεις",fld:"Κεφ.5 Κύματα"};
@@ -216,7 +217,7 @@ const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
   if(SP){pl.x=Math.max(-70,Math.min(70,pl.x));pl.z=Math.max(-52,Math.min(7,pl.z))}else{pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z))}
   if(bot){bot.obj.position.set(pl.x,0,pl.z);bot.obj.rotation.y=pl.ry;bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
   sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h,ly=C.lk||0,kz=Math.max(0,Math.min(1,(36-Math.hypot(sx-PAD[0],sz-PAD[1]))/18));cam.position.set(sx,(ls?15:19)+ly*.35+kz*20,sz+(ls?17:22)+kz*14);cam.lookAt(sx,ly*.55+kz*17,sz-2);labs.forEach(l=>l.visible=kz<.05);
-  if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;cityClose();cityOpen("space");setTimeout(()=>toast("🛰️ Καλώς ήρθες στον Διαστημικό Σταθμό!"),700);return}}
+  if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;cityClose();cityOpen("space");setTimeout(()=>{snd("field",.6);toast("🛰️ Καλώς ήρθες στον Διαστημικό Σταθμό!")},700);return}}
   /* κοντινό σπίτι */
   let best=null,bd=7.5;houses.forEach(H=>{const d=Math.hypot(pl.x-H.x,pl.z-H.z);if(d<bd){bd=d;best=H}});
   const c2=get(),dp=Math.hypot(pl.x-PAD[0],pl.z-PAD[1]),onpad=dp<17&&!C.launching;const kk=onpad?"pad:"+built()+":"+(c2.launched?1:0):best?best.id+":"+(c2.lit[best.id]?1:0)+":"+stars(best.w):"";
@@ -232,6 +233,8 @@ const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
  if(got.length)setTimeout(()=>{try{toast("🎒 Νέα εξαρτήματα στο κιτ: "+got.length)}catch(e){}},900);
  window.__city={pl,houses,get:()=>C};
 }
+const SNDC={};let SMUTE=false;try{SMUTE=localStorage.getItem("pimMute")==="1"}catch(e){}
+function snd(n,v,rate){if(SMUTE)return;try{let a=SNDC[n];if(!a){a=SNDC[n]=new Audio("snd/"+n+".ogg")}const b=a.cloneNode();b.volume=v==null?.6:v;if(rate)b.playbackRate=rate;b.play().catch(()=>{});return b}catch(e){}}
 function cityClose(){if(!C)return;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";(C&&C.root||document.body).appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- κιτ ---------- */
@@ -297,7 +300,7 @@ function mission(H){const m=PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
   if(m.k==="mc")redraw("sel",+sel);else if(m.k!=="conn")redraw(state,+sel);
   fb.innerHTML=`<div class="cmf ${ok?"ok":"bad"}"><b>${ok?"Μπράβο! Έγινε φως!":"Δεν πέτυχε."}</b><br>${msg}</div>`;
   try{ok?sfx.done(3):sfx.wrong&&sfx.wrong()}catch(e){}
-  if(ok){done=true;const c2=get();c2.lit[H.id]=1;if(need&&c2.inv[need]>0&&!loan)c2.inv[need]--;put(c2);
+  if(ok){done=true;snd("lit",.7);setTimeout(()=>snd("door",.5),500);const c2=get();c2.lit[H.id]=1;if(need&&c2.inv[need]>0&&!loan)c2.inv[need]--;put(c2);
    try{st.set("bonus:"+P.code,bonusXP()+15)}catch(e){}
    go.textContent="Συνέχεια ⚡";go.disabled=false;go.onclick=()=>{d.remove();if(C){C.refresh();try{buzz(40)}catch(e){}}}}
   else{go.disabled=true;setTimeout(()=>{if(!done)go.disabled=sel==null},700)}}}
