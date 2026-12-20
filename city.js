@@ -76,6 +76,27 @@ const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
 .cmo button[disabled]{opacity:.4}
 .cmf{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4}.cmf.ok{background:#b6ff5a22;border:1.5px solid var(--ok)}.cmf.bad{background:#ff5ca81c;border:1.5px solid var(--glow)}
 #cm .btn{width:100%}
+#cm{display:flex!important;align-items:center;justify-content:center;background:rgba(3,10,22,.74)!important;backdrop-filter:blur(3px);padding:8px!important}
+.ccard{width:min(780px,97vw);max-height:97vh;overflow:auto;border-radius:18px;background:#e9edf5;color:#16202e;box-shadow:0 14px 44px #000b;border:3px solid #fff;animation:mpop .28s ease-out;position:relative}
+@keyframes mpop{from{transform:scale(.86) translateY(14px);opacity:0}}
+.cmhd{background:linear-gradient(#2bb4f4,#1c8fd0);color:#fff;font-weight:800;font-size:19px;padding:9px 16px;text-shadow:0 2px 0 #0004;display:flex;align-items:center;gap:8px}
+.cmbody{display:flex;gap:14px;padding:12px 14px 14px;flex-wrap:wrap}.cmleft,.cmright{flex:1 1 280px;min-width:0}
+.cmst{font-size:15px;line-height:1.45;font-weight:700;margin:0 0 8px}.cmloan{font-size:12px;color:#0b6a8a;margin:0 0 6px}
+.ccard canvas{display:block;width:100%;max-width:none;margin:0;border-radius:12px;background:#0e2a33;border:2px solid #1c8fd0}
+.ccard p{color:#16202e}.ccard .cmo{margin:0 0 8px}
+.ccard .cmo button{background:none;border:0;border-style:solid;border-width:10px 14px 16px;border-image:url(ui/c_blue.png) 40 48 60 48 fill/10px 14px 16px stretch;color:#fff;text-shadow:0 1px 0 #0007;font-weight:800;padding:3px 2px;border-radius:0;flex:1 1 40%;transition:transform .12s}
+.ccard .cmo button:active{transform:scale(.95)}
+.ccard .cmo button.on{border-image-source:url(ui/c_yellow.png);color:#3a2a00;text-shadow:none;background:none;transform:translateY(-2px)}
+.ccard .cmo button[disabled]{opacity:.45}.ccard .cmo button small{opacity:.85}
+.ccard .cmf{border-radius:12px;padding:9px 12px;margin:6px 0;font-size:14px;line-height:1.4;color:#16202e;animation:mpop .25s}
+.ccard .cmf.ok{background:#d8f7d0;border:2px solid #3cb44b}.ccard .cmf.bad{background:#fde3e3;border:2px solid #e0404f}
+.ccard .btn{display:block;width:100%;border:0;border-style:solid;border-width:10px 14px 16px;border-radius:0;font:inherit;font-weight:800;padding:3px 2px;margin-top:6px;background:none;color:#16202e;border-image:url(ui/c_grey.png) 40 48 60 48 fill/10px 14px 16px stretch}
+.ccard .btn.primary{border-image-source:url(ui/c_green.png);color:#fff;text-shadow:0 1px 0 #0007}.ccard .btn[disabled]{opacity:.5}
+.ccard.win{animation:mwin .9s}@keyframes mwin{30%{box-shadow:0 0 0 6px #ffe27a,0 0 60px 10px #ffe27acc}}
+.spk{position:absolute;top:30px;pointer-events:none;font-size:22px;animation:spk 1.3s ease-out forwards}@keyframes spk{to{transform:translate(var(--dx),-120px) rotate(200deg);opacity:0}}
+.ui-sp .ccard{background:#d9deea;border-color:#8fd0ff}.ui-sp .cmhd{background:linear-gradient(#5a3fd0,#3a2a9a)}.ui-sp .ccard canvas{border-color:#5a3fd0;background:#0b1730}
+.ui-sp .ccard .cmo button{border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;color:#16202e;text-shadow:none;padding-top:8px}.ui-sp .ccard .cmo button.on{border-image-source:url(ui/sp_notch.png);filter:brightness(1.1) saturate(1.3)}
+.ui-sp .ccard .btn.primary{border-image:url(ui/sp_notch.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;color:#16202e;text-shadow:none;padding-top:8px}.ui-sp .ccard .btn{border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;padding-top:8px}
 .ui-c .cyh>button{background:none;border:0;border-style:solid;border-width:10px 13px 15px;border-image:url(ui/c_blue.png) 40 48 60 48 fill/10px 13px 15px stretch;color:#fff;text-shadow:0 1px 0 #0007;padding:3px 6px;backdrop-filter:none;border-radius:0}
 .ui-c .cya button{background:none;border:0;border-style:solid;border-width:12px 16px 18px;border-image:url(ui/c_yellow.png) 40 48 60 48 fill/12px 16px 18px stretch;color:#3a2a00;text-shadow:0 1px 0 #fff8;padding:6px 6px;box-shadow:none;border-radius:0}
 .ui-c #cmu{background:none!important;border:0!important;border-style:solid!important;border-width:10px 10px 14px!important;border-image:url(ui/c_round.png) 40 40 56 40 fill/10px 10px 14px stretch!important;padding:2px 4px!important;border-radius:0!important}
@@ -344,7 +365,7 @@ function cityClose(){if(!C)return;try{if(AMB){AMB.hum.pause();AMB.AC.close()}}ca
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";(C&&C.root||document.body).appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- κιτ ---------- */
 function kitSheet(){const c=get(),ks=Object.keys(c.inv).filter(k=>c.inv[k]>0).sort();const d=document.createElement("div");d.id="cm";
- d.innerHTML=`<h2>🎒 Το κιτ του Βολτ</h2><p>Κάθε ★ που κερδίζεις στα τεστάκια δίνει νέα εξαρτήματα. Τα χρησιμοποιείς στα σπίτια της πόλης.</p><div class="cmo">${ks.map(k=>`<button disabled><span style="font-size:22px">${ICO(k)}</span><br>${NAMEOF(k)}<small>× ${c.inv[k]}</small></button>`).join("")||"<p>Το κιτ είναι άδειο.</p>"}</div><button class="btn primary" id="cmx">Εντάξει</button>`;
+ d.innerHTML=`<div class="ccard"><div class="cmhd">🎒 Το κιτ του Βολτ</div><div class="cmbody"><div style="flex:1 1 100%"><p class="cmst">Κάθε ★ που κερδίζεις στα τεστάκια δίνει νέα εξαρτήματα. Τα χρησιμοποιείς στα σπίτια της πόλης.</p><div class="cmo">${ks.map(k=>`<button disabled style="opacity:1"><span style="font-size:22px">${ICO(k)}</span><br>${NAMEOF(k)}<small>× ${c.inv[k]}</small></button>`).join("")||"<p>Το κιτ είναι άδειο.</p>"}</div><button class="btn primary" id="cmx">Εντάξει</button></div></div></div>`;
  (C&&C.root||document.body).appendChild(d);d.querySelector("#cmx").onclick=()=>d.remove()}
 /* ---------- σχεδίαση κυκλωμάτων ---------- */
 function setup(cv){const dpr=Math.min(devicePixelRatio||1,2),W=320,H=180;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return x}
@@ -391,7 +412,7 @@ function mission(H){const m=H.m||PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
  let sel=null,done=false;const unit=m.k==="fuse"?"A":m.k==="res"?"Ω":"V";
  const optsHtml=()=>m.k==="mc"?`<div class="cmo">${m.opts.map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join("")}</div>`:m.k==="conn"?`<div class="cmo"><button data-o="ser"><canvas id="cs" width="160" height="90" style="margin:0;max-width:100%"></canvas>Σε σειρά</button><button data-o="par"><canvas id="cp" width="160" height="90" style="margin:0;max-width:100%"></canvas>Παράλληλα</button></div>`
   :`<div class="cmo">${m.opts.map(v=>{const id=ik(m.k==="fuse"?"f":m.k==="res"?"r":"b",v),n=(get().inv[id]||0);return`<button data-o="${v}" ${n>0?"":"disabled"}><span style="font-size:20px">${ICO(id)}</span><br>${fx(v)} ${unit}<small>× ${n}</small></button>`}).join("")}</div>`;
- d.innerHTML=`<h2>${H.m?"⚡":"🏠"} ${m.t}</h2><p>${m.story}</p>${loan?`<p style="color:var(--glow);font-size:13px">📦 Το κέντρο ελέγχου σου έστειλε ένα εξάρτημα που έλειπε από το κιτ.</p>`:""}<canvas id="cvm" style="height:auto"></canvas>${optsHtml()}<div id="cmfb"></div><button class="btn primary" id="cmgo" disabled>Βάλε το εξάρτημα</button><button class="btn" id="cmx" style="margin-top:8px;background:#0e403c;color:var(--text)">‹ Πίσω στην πόλη</button>`;
+ d.innerHTML=`<div class="ccard"><div class="cmhd">${H.m?"⚡":"🏠"} ${m.t}</div><div class="cmbody"><div class="cmleft"><p class="cmst">${m.story}</p>${loan?`<p class="cmloan">📦 Το κέντρο ελέγχου σου έστειλε ένα εξάρτημα που έλειπε από το κιτ.</p>`:""}<canvas id="cvm" style="height:auto"></canvas></div><div class="cmright">${optsHtml()}<div id="cmfb"></div><button class="btn primary" id="cmgo" disabled>${m.k==="mc"?"Απάντησε":"Βάλε το εξάρτημα"}</button><button class="btn" id="cmx">‹ Πίσω</button></div></div></div>`;
  (C&&C.root||document.body).appendChild(d);const cvm=d.querySelector("#cvm"),fb=d.querySelector("#cmfb"),go=d.querySelector("#cmgo");
  const redraw=(state,ch)=>{if(m.k==="mc")drawMC(cvm,m,state==="sel"?ch:(state==="ok"?m.opts.findIndex(o=>o[1]):null));else if(m.k==="conn"){cvm.style.display="none";const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser",state==="ser"?"dim":"off");drawConn(p,"par",state==="par"?"ok":"off")}else if(m.k==="fuse")drawFuse(cvm,m,ch,state);else draw(cvm,m,state,ch)};
  redraw("off",null);if(m.k==="mc")redraw("sel",null);if(m.k==="conn"){const s=d.querySelector("#cs"),p=d.querySelector("#cp");drawConn(s,"ser","off");drawConn(p,"par","off")}
@@ -406,7 +427,7 @@ function mission(H){const m=H.m||PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
   if(m.k==="mc")redraw("sel",+sel);else if(m.k!=="conn")redraw(state,+sel);
   fb.innerHTML=`<div class="cmf ${ok?"ok":"bad"}"><b>${ok?"Μπράβο! Έγινε φως!":"Δεν πέτυχε."}</b><br>${msg}</div>`;
   try{ok?sfx.done(3):sfx.wrong&&sfx.wrong()}catch(e){}
-  if(ok){done=true;snd("lit",.7);setTimeout(()=>snd("door",.5),500);const c2=get();c2.lit[H.id]=1;if(need&&c2.inv[need]>0&&!loan)c2.inv[need]--;put(c2);
+  if(ok){done=true;try{const cd=d.querySelector(".ccard");cd.classList.add("win");for(let q=0;q<14;q++){const sp=document.createElement("span");sp.className="spk";sp.textContent=["✨","⭐","💡"][q%3];sp.style.left=(10+Math.random()*80)+"%";sp.style.setProperty("--dx",(Math.random()*120-60)+"px");sp.style.animationDelay=(Math.random()*.4)+"s";cd.appendChild(sp)}}catch(e){}snd("lit",.7);setTimeout(()=>snd("door",.5),500);const c2=get();c2.lit[H.id]=1;if(need&&c2.inv[need]>0&&!loan)c2.inv[need]--;put(c2);
    try{st.set("bonus:"+P.code,bonusXP()+15)}catch(e){}
    go.textContent="Συνέχεια ⚡";go.disabled=false;go.onclick=()=>{d.remove();if(C){C.refresh();try{buzz(40)}catch(e){}if(H.m){const nx=NEXT(H.w);setTimeout(()=>toast(nx?"💡 Ο δρόμος φωτίστηκε! Άνοιξε νέα περιοχή: "+DIST.find(q=>q[0]===nx)[1]:"💡 Όλοι οι δρόμοι έχουν ρεύμα!"),300)}}}}
   else{go.disabled=true;setTimeout(()=>{if(!done)go.disabled=sel==null},700)}}}
