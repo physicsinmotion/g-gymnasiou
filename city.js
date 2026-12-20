@@ -85,7 +85,7 @@ function cityOpen(){
  const M=(col,r,rest)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:r==null?.85:r,metalness:.05},rest||{}));
  const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);(p||sc).add(m);return m};
  /* μοντέλα Kenney (CC0) */
- const KN={};const kload=p=>KN[p]||(KN[p]=RB3.gltf("city/"+p+".glb").then(g=>{g.scene.traverse(o=>{if(o.material&&o.material.map){o.material.map.magFilter=1003;o.material.map.minFilter=1003}});return g.scene}));
+ const KN={};const kload=p=>KN[p]||(KN[p]=RB3.gltf((p.startsWith("space/")?"":"city/")+p+".glb").then(g=>{g.scene.traverse(o=>{if(o.material&&o.material.map){o.material.map.magFilter=1003;o.material.map.minFilter=1003}});return g.scene}));
  const kput=(p,x,z,ry,sc_,par)=>kload(p).then(o=>{const c=T.clone(o);c.position.set(x,0,z);c.rotation.y=ry||0;c.scale.setScalar(sc_);(par||sc).add(c);return c}).catch(()=>null);
  add(new T.PlaneGeometry(320,240),M(0x16251d,1),0,0,0).rotation.x=-Math.PI/2;
  for(let x=-128;x<=128;x+=8)kput(Math.abs(Math.abs(x)-32)<1?"road/road-crossroad":"road/road-straight",x,0,0,8);
@@ -95,9 +95,9 @@ function cityOpen(){
  for(let i=0;i<70;i++){const x=(rnd()-.5)*210,z=(rnd()-.5)*150;if(Math.abs(z)<9||Math.abs(Math.abs(x)-32)<7||Math.abs(z)>40&&Math.abs(z)<62)continue;
   kput(rnd()<.6?"sub/tree-large":"sub/tree-small",x,z,rnd()*6,7+rnd()*3);solids.push([x,z,1.1])}
  const BG=["com/building-skyscraper-a","com/building-skyscraper-c","com/building-skyscraper-e","com/building-a","com/building-f","com/building-k"],IN=["ind/building-a","ind/building-d","ind/building-g","ind/windmill","ind/water-tower","ind/building-m","ind/chimney-large","ind/building-p"];
- for(let i=0,x=-110;x<=110;x+=15.5,i++){if(Math.abs(Math.abs(x)-32)<9)continue;kput(BG[i%BG.length],x,-60,0,6);kput(IN[i%IN.length],x,62,Math.PI,5)}
+ for(let i=0,x=-110;x<=110;x+=15.5,i++){if(Math.abs(Math.abs(x)-32)<9)continue;if(Math.abs(x)>14)kput(BG[i%BG.length],x,-60,0,6);kput(IN[i%IN.length],x,62,Math.PI,5)}
  /* πινακίδες περιοχών */
- DIST.forEach(d=>{const lab=new T.Sprite(new T.SpriteMaterial({map:labelTex(d[1],d[2]),depthWrite:false,fog:false}));lab.scale.set(26,6.5,1);lab.position.set(d[3],17,d[4]);sc.add(lab)});
+ const labs=[];DIST.forEach(d=>{const lab=new T.Sprite(new T.SpriteMaterial({map:labelTex(d[1],d[2]),depthWrite:false,fog:false}));lab.scale.set(26,6.5,1);lab.position.set(d[3],17,d[4]);sc.add(lab);labs.push(lab)});
  /* σπίτια */
  const HT=["building-type-a","building-type-c","building-type-e","building-type-g","building-type-i","building-type-k","building-type-m","building-type-o","building-type-q","building-type-b","building-type-d","building-type-h","building-type-j","building-type-l","building-type-n","building-type-p","building-type-r","building-type-t"];const gt=glowTex(),houses=[],HC=["#c9b8a3","#9fb8c9","#c9a3a3","#b5c9a3","#d1c27f","#a9a3c9"];
  const winOff=M(0x1b2a3a,.4,{emissive:0x000000}),roofM=M(0x5b3b34,.9);
@@ -119,10 +119,21 @@ function cityOpen(){
   const s=Math.sin(rot),co=Math.cos(rot),fx0=x+s*6.4,fz0=z+co*6.4;
   const H={id:w+k,w,k,g,mats,gl,wg,led,x:fx0,z:fz0,hasP,bm:[]};solids.push([x,z,5.4]);houses.push(H);return H}
  DIST.forEach((d,di)=>{const top=d[4]<0;for(let k=0;k<3;k++){mkHouse(d[0],k,d[3]+(k-1)*17,top?-14:14,top?0:Math.PI,di*3+k,!!PZ[d[0]])}});
+
+ /* πύραυλος: χτίζεται όσο ανάβουν τα σπίτια */
+ const PAD=[0,-60],RS=5;add(new T.CylinderGeometry(10,11,.5,28),M(0x3a4150,.8),PAD[0],.25,PAD[1]);add(new T.CylinderGeometry(7,7,.55,28),M(0x2a303c,.9),PAD[0],.27,PAD[1]);solids.push([PAD[0],PAD[1],6.5]);
+ const flood=new T.PointLight(0xdfe9ff,900,60,1.4);flood.position.set(PAD[0],16,PAD[1]+16);sc.add(flood);const rg=new T.Group();rg.position.set(PAD[0],.5,PAD[1]);sc.add(rg);
+ const ghostM=new T.MeshBasicMaterial({color:0x4de3ff,transparent:true,opacity:.2,depthWrite:false,fog:false});
+ const STG=[[["rocket_baseA",0],["rocket_finsA",0]],[["rocket_fuelA",1.6]],[["rocket_sidesA",2.1]],[["rocket_topA",3.1]]],stages=STG.map(()=>({real:new T.Group(),ghost:new T.Group()}));
+ const flame=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));flame.scale.set(18,26,1);flame.position.set(0,-2,0);rg.add(flame);
+ STG.forEach((parts,i)=>{rg.add(stages[i].real,stages[i].ghost);parts.forEach(([n,y])=>kload("space/"+n).then(o=>{const a=T.clone(o),b=T.clone(o);[a,b].forEach(m=>{m.scale.setScalar(RS);m.position.set(-2*RS,y*RS,-1.5*RS)});b.traverse(m=>{if(m.isMesh)m.material=ghostM});stages[i].real.add(a);stages[i].ghost.add(b)}))});
+ const frac=()=>{const c=get();let n=0,t=0;houses.forEach(H=>{if(H.hasP){t++;if(c.lit[H.id])n++}});return t?n/t:0};
+ const built=()=>{const c=get();return c.launched?0:Math.floor(frac()*4+1e-6)};
+ const rk=()=>{const c=get(),b=built();stages.forEach((s2,i)=>{s2.real.visible=!c.launched&&i<b;s2.ghost.visible=!c.launched&&i>=b});rg.visible=!c.launched||!!C&&!!C.launching};
  const setLit=(H,on,anim)=>{H.lit=on;H.mats.win.emissive.set(on?0xffc255:0x000000);H.mats.win.emissiveIntensity=on?.9:0;H.mats.bulb.emissive.set(on?0xffe9a0:0x000000);H.mats.bulb.emissiveIntensity=on?2.4:0;H.gl.material.opacity=on?.9:0;H.wg.material.opacity=on?.55:0;H.led.material.color.set(on?0x4dff88:0xff4f4f);(H.bm||[]).forEach(m=>{m.color.set(on?0xffffff:0x707c96);m.emissive.set(on?0xffa850:0x000000)})};
  const refresh=()=>{const c=get();let n=0,tot=0;houses.forEach(H=>{const on=!!c.lit[H.id];setLit(H,on);if(H.hasP){tot++;if(on)n++}});
   const f=tot?n/tot:0;hemi.intensity=.8+.9*f;moon.intensity=.55+.5*f;const col=new T.Color(0x06122a).lerp(new T.Color(0x2a3f6e),f*.8);sc.background=col;sc.fog.color=col;
-  root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
+  rk();root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
  refresh();
  /* ρομπότ */
  const pl={x:0,z:2,vx:0,vz:0,ry:0};let bot=null;
@@ -138,7 +149,7 @@ function cityOpen(){
  let near=null;const cac=root.querySelector("#cac"),cgo=root.querySelector("#cgo"),chn=root.querySelector("#chn");
  root.querySelector("#cbk").onclick=()=>{cityClose();home()};
  root.querySelector("#ckit").onclick=()=>kitSheet();
- cgo.onclick=()=>{if(near&&near.ok)mission(near.H)};
+ cgo.onclick=()=>{if(near&&near.pad){if(near.ok&&!C.launching){C.launching={t:0};C.nk=null;cac.style.display="none"}return}if(near&&near.ok)mission(near.H)};
  /* χάρτης πάνω: ξεκλειδώνεται σιγά σιγά */
  const mp=root.querySelector("#cmap"),mx=mp.getContext("2d");
  const drawMap=()=>{const W=mp.width,Hh=mp.height,X=x=>(x+95)/190*W,Z=z=>(z+66)/132*Hh,c=get();
@@ -151,6 +162,7 @@ function cityOpen(){
    if(!open){mx.fillStyle="#3b4a62";mx.font="700 34px system-ui";mx.fillText("🔒",(x0+x1)/2,(z0+z1)/2)}
    else{mx.fillStyle="#fff";mx.font="700 17px system-ui";mx.fillText(d[1],(x0+x1)/2,z0+16);
     houses.filter(H=>H.w===d[0]).forEach(H=>{const hx=X(H.g.position.x),hz=Z(H.g.position.z),on=c.lit[H.id],un=s>=H.k+1;mx.beginPath();mx.arc(hx,hz,9,0,7);if(on){mx.fillStyle="#ffe27a";mx.fill();mx.shadowColor="#ffe27a";mx.shadowBlur=12;mx.fill();mx.shadowBlur=0}else if(un){mx.strokeStyle="#fff";mx.lineWidth=3;mx.stroke()}else{mx.fillStyle="#3b4a62";mx.fill()}})}});
+  mx.font="26px system-ui";mx.textAlign="center";mx.textBaseline="middle";mx.fillText(c.launched?"✨":"🚀",X(PAD[0]),Z(PAD[1]));
   mx.beginPath();mx.arc(X(pl.x),Z(pl.z),9,0,7);mx.fillStyle="#ff5ca8";mx.fill();mx.lineWidth=3;mx.strokeStyle="#fff";mx.stroke()};
  let mfc=0;
  /* οριζόντιος προσανατολισμός */
@@ -167,11 +179,12 @@ function cityOpen(){
   solids.forEach(s=>{const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
   pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z));
   if(bot){bot.obj.position.set(pl.x,0,pl.z);bot.obj.rotation.y=pl.ry;bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
-  sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h;cam.position.set(sx,ls?15:19,sz+(ls?17:22));cam.lookAt(sx,0,sz-2);
+  sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h,ly=C.lk||0,kz=Math.max(0,Math.min(1,(36-Math.hypot(sx-PAD[0],sz-PAD[1]))/18));cam.position.set(sx,(ls?15:19)+ly*.35+kz*20,sz+(ls?17:22)+kz*14);cam.lookAt(sx,ly*.55+kz*17,sz-2);labs.forEach(l=>l.visible=kz<.05);
+  if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;toast("🚀 Ο πύραυλος εκτοξεύτηκε! Ο Διαστημικός Σταθμός σε περιμένει σύντομα…")}}
   /* κοντινό σπίτι */
   let best=null,bd=7.5;houses.forEach(H=>{const d=Math.hypot(pl.x-H.x,pl.z-H.z);if(d<bd){bd=d;best=H}});
-  const c2=get(),kk=best?best.id+":"+(c2.lit[best.id]?1:0)+":"+stars(best.w):"";
-  if(kk!==C.nk){C.nk=kk;if(!best){near=null;cac.style.display="none"}else{const need=best.k+1,s=stars(best.w);let ok=false,tx="",hn="";
+  const c2=get(),dp=Math.hypot(pl.x-PAD[0],pl.z-PAD[1]),onpad=dp<17&&!C.launching;const kk=onpad?"pad:"+built()+":"+(c2.launched?1:0):best?best.id+":"+(c2.lit[best.id]?1:0)+":"+stars(best.w):"";
+  if(kk!==C.nk){C.nk=kk;if(onpad){const ok=frac()>=.999&&!c2.launched;near={pad:1,ok};cgo.textContent=c2.launched?"✅ Εκτοξεύτηκε":ok?"🚀 Εκτόξευση!":"🚧 Ο πύραυλος χτίζεται";cgo.disabled=!ok;cgo.style.opacity=ok?1:.55;chn.textContent=c2.launched?"Το ταξίδι στο διάστημα συνεχίζεται σύντομα.":ok?"Όλα τα σπίτια έχουν φως. Ο πύραυλος είναι έτοιμος!":"Κομμάτια πυραύλου: "+built()+"/4. Άναψε σπίτια για να χτιστεί.";cac.style.display="block"}else if(!best){near=null;cac.style.display="none"}else{const need=best.k+1,s=stars(best.w);let ok=false,tx="",hn="";
     if(!best.hasP){tx="🚧 Σύντομα";hn="Νέες αποστολές σε αυτή την περιοχή θα έρθουν σύντομα."}
     else if(c2.lit[best.id]){tx="✅ Αναμμένο";hn="Αυτό το σπίτι έχει ήδη ρεύμα. Πήγαινε στο επόμενο!"}
     else if(s<need){tx="🔒 Ο Βολτ δεν είναι έτοιμος";hn="Κέρδισε "+need+"★ στο κεφάλαιο «"+DIST.find(d=>d[0]===best.w)[1]+"» για να μάθει."}
