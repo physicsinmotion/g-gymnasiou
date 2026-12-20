@@ -57,11 +57,11 @@ const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
 #cityv canvas.cyc{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cyh{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;z-index:3;pointer-events:none}
 .cyh button,.cyh .cyb{pointer-events:auto;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;font-weight:700;border-radius:14px;padding:9px 13px;backdrop-filter:blur(4px)}
-.cyh .cyb{flex:1;text-align:center;font-size:13px;padding:7px 10px}
+.cyh .cyb{flex:none;text-align:center;font-size:13px;padding:0;background:none;border:0;backdrop-filter:none;margin:0 auto}.cyh{align-items:flex-start}
 .cyh .cyb i{display:block;height:6px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}.cyh .cyb i b{display:block;height:100%;background:linear-gradient(90deg,#ff5ca8,#ffe27a);width:0}
-#cmap{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 5px;border-radius:9px;cursor:pointer}
+#cmap{display:block;width:104px;height:104px;margin:0 auto;border-radius:50%;cursor:pointer;box-shadow:0 4px 14px #000a}.cyh .cyt{position:relative;margin:-14px auto 0;width:max-content;background:#0e403cee;border:1.5px solid var(--line);border-radius:12px;padding:1px 9px;font-size:12px;font-weight:800}
 .cyrot{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:5;background:#ffe27a;color:#2a0b1a;font-weight:800;font-size:13px;border-radius:12px;padding:8px 12px;display:none;pointer-events:none}
-@media (orientation:landscape){.cyj{width:110px;height:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.cya{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:40%}.cyh .cyb{max-width:290px;margin:0 auto;padding:5px 8px;font-size:11px}#cmap{max-width:274px}.cyh .cyb i{margin-top:3px}#cm{max-width:720px;margin:0 auto}}
+@media (orientation:landscape){.cyh .cyb{flex:none!important;max-width:none!important;background:none!important;border:0!important;padding:0!important;backdrop-filter:none!important;margin:0 auto!important}#cmap{width:92px!important;height:92px!important;max-width:none!important}.cyj{width:110px;height:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.cya{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:40%}.cyh .cyb{max-width:290px;margin:0 auto;padding:5px 8px;font-size:11px}#cmap{max-width:274px}.cyh .cyb i{margin-top:3px}#cm{max-width:720px;margin:0 auto}}
 .cyj{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;z-index:3;touch-action:none}
 .cyj i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fc4,#e0407f);box-shadow:0 4px 14px #0008}
 .cya{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:3;max-width:56%;display:none}
@@ -97,6 +97,7 @@ const stars=w=>{const p=prog()[w];return p?p.stars||0:0};
 .ui-sp .ccard{background:#d9deea;border-color:#8fd0ff}.ui-sp .cmhd{background:linear-gradient(#5a3fd0,#3a2a9a)}.ui-sp .ccard canvas{border-color:#5a3fd0;background:#0b1730}
 .ui-sp .ccard .cmo button{border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;color:#16202e;text-shadow:none;padding-top:8px}.ui-sp .ccard .cmo button.on{border-image-source:url(ui/sp_notch.png);filter:brightness(1.1) saturate(1.3)}
 .ui-sp .ccard .btn.primary{border-image:url(ui/sp_notch.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;color:#16202e;text-shadow:none;padding-top:8px}.ui-sp .ccard .btn{border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;padding-top:8px}
+#cjp{background:none;border:0;border-style:solid;border-width:10px 10px 14px;border-image:url(ui/c_round.png) 40 40 56 40 fill/10px 10px 14px stretch;border-radius:0;padding:0;text-shadow:0 2px 0 #0007}.ui-sp #cjp{border-image:url(ui/sp_small.png) 48 44 44 44 fill/14px 12px 12px stretch;border-width:14px 12px 12px;color:#16202e;text-shadow:none}
 .ui-c .cyh>button{background:none;border:0;border-style:solid;border-width:10px 13px 15px;border-image:url(ui/c_blue.png) 40 48 60 48 fill/10px 13px 15px stretch;color:#fff;text-shadow:0 1px 0 #0007;padding:3px 6px;backdrop-filter:none;border-radius:0}
 .ui-c .cya button{background:none;border:0;border-style:solid;border-width:12px 16px 18px;border-image:url(ui/c_yellow.png) 40 48 60 48 fill/12px 16px 18px stretch;color:#3a2a00;text-shadow:0 1px 0 #fff8;padding:6px 6px;box-shadow:none;border-radius:0}
 .ui-c #cmu{background:none!important;border:0!important;border-style:solid!important;border-width:10px 10px 14px!important;border-image:url(ui/c_round.png) 40 40 56 40 fill/10px 10px 14px stretch!important;padding:2px 4px!important;border-radius:0!important}
@@ -116,7 +117,7 @@ function cityOpen(world){
  cityClose();const SP=world==="space",T=RB3.T,c=get(),got=grants(c);put(c);
  if(SP){PZ.thm=PZ_LATER.thm;PZ.fld=PZ_LATER.fld}else{delete PZ.thm;delete PZ.fld}
  const SPOS={thm:[-34,-40],fld:[34,-40]},D2=DIST.filter(d=>SP?LATER[d[0]]:!LATER[d[0]]).map(d=>SP?[d[0],d[1],d[2],SPOS[d[0]][0],SPOS[d[0]][1]]:d);
- const root=document.createElement("div");root.id="cityv";root.className=SP?"ui-sp":"ui-c";root.innerHTML=`<div class="cyl" id="cld">${SP?"Φορτώνει ο Διαστημικός Σταθμός…":"Φορτώνει η Ηλεκτρούπολη…"}</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="560" height="224"></canvas>⚡ ${SP?"Ενεργές μονάδες":"Φωτισμένα σπίτια"} <span id="ctx"></span><i><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
+ const root=document.createElement("div");root.id="cityv";root.className=SP?"ui-sp":"ui-c";root.innerHTML=`<div class="cyl" id="cld">${SP?"Φορτώνει ο Διαστημικός Σταθμός…":"Φορτώνει η Ηλεκτρούπολη…"}</div><canvas class="cyc"></canvas><div class="cyh"><button id="cbk">‹ Πίσω</button><div class="cyb" id="cst"><canvas id="cmap" width="220" height="220"></canvas><div class="cyt">⚡ <span id="ctx"></span></div><i style="display:none"><b id="cpb"></b></i></div><button id="ckit">🎒 Κιτ</button></div><div class="cyrot" id="crt">↻ Γύρνα το κινητό οριζόντια</div><div class="cyj" id="cjy"><i id="ckn"></i></div><div class="cya" id="cac"><button id="cgo"></button><small id="chn"></small></div>`;
  document.body.appendChild(root);
  const cv=root.querySelector("canvas.cyc");let R;
  try{R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false});}catch(e){cityClose();alert("Δεν μπόρεσε να ξεκινήσει το 3D.");return}
@@ -267,7 +268,7 @@ function cityOpen(world){
   rk();root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
  refresh();
  /* ρομπότ */
- const pl={x:SP?0:-62,z:2,vx:0,vz:0,ry:0};let bot=null;
+ const pl={x:SP?0:-62,z:2,y:0,vy:0,vx:0,vz:0,ry:0};let jreq=false;let bot=null;
  const fl=new T.PointLight(0xfff0c0,70,26,1.6);fl.position.set(0,3.5,1.5);
  RB3.robot("volt",carC()).then(r=>{if(!C||C.root!==root)return;bot=r;r.obj.scale.setScalar(.36);r.obj.rotation.y=pl.ry;sc.add(r.obj);r.obj.add(fl);fl.position.set(0,9,5);const l=root.querySelector("#cld");if(l)l.remove()}).catch(()=>{const l=root.querySelector("#cld");if(l)l.textContent="Δεν φόρτωσε ο Βολτ."});
  /* έλεγχος */
@@ -280,13 +281,14 @@ function cityOpen(world){
  let near=null;const cac=root.querySelector("#cac"),cgo=root.querySelector("#cgo"),chn=root.querySelector("#chn");
  root.querySelector("#cbk").onclick=()=>{snd("tap",.5);cityClose();home()};
  root.querySelector("#ckit").onclick=()=>{snd("tap",.5);kitSheet()};
- {const mb=document.createElement("button");mb.id="cmu";mb.textContent=SMUTE?"🔇":"🔊";mb.style.cssText="position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:4;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;border-radius:14px;padding:8px 11px;font-size:16px";mb.onclick=()=>{SMUTE=!SMUTE;try{localStorage.setItem("pimMute",SMUTE?"1":"0")}catch(e){}mb.textContent=SMUTE?"🔇":"🔊";if(AMB)AMB.m.gain.value=SMUTE?0:1;snd("utog",.5)};root.appendChild(mb)}
+ {const jb=document.createElement("button");jb.id="cjp";jb.textContent="⤒";jb.setAttribute("aria-label","Άλμα");jb.style.cssText="position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:4;width:62px;height:62px;font-size:28px;font-weight:900;color:#fff;touch-action:manipulation";jb.onpointerdown=e=>{e.preventDefault();jreq=true};root.appendChild(jb)}
+ {const mb=document.createElement("button");mb.id="cmu";mb.textContent=SMUTE?"🔇":"🔊";mb.style.cssText="position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:4;background:#0e403ccc;border:1.5px solid var(--line);color:var(--text);font:inherit;border-radius:14px;padding:8px 11px;font-size:16px";mb.onclick=()=>{SMUTE=!SMUTE;try{localStorage.setItem("pimMute",SMUTE?"1":"0")}catch(e){}mb.textContent=SMUTE?"🔇":"🔊";if(AMB)AMB.m.gain.value=SMUTE?0:1;snd("utog",.5)};root.appendChild(mb)}
  root.addEventListener("pointerdown",()=>{try{if(!AMB)AMB=mkAmb(SP);else if(AMB.AC.state==="suspended")AMB.AC.resume()}catch(e){}},true);
  cgo.onclick=()=>{snd("tap",.5);if(near&&near.pad){if(near.travel){cityClose();cityOpen("space");return}if(near.ok&&!C.launching){C.launching={t:0};snd("boom",.8);setTimeout(()=>snd("launch",.8),900);C.nk=null;cac.style.display="none"}return}if(near&&near.ok){if(near.H.npc)talk(near.H);else mission(near.H)}};
  /* χάρτης πάνω: ξεκλειδώνεται σιγά σιγά */
-const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
+const mp=root.querySelector("#cmap");mp.width=220;mp.height=220;
  const SHORT={bol:"Κεφ.1 Φορτίο",okk:"Κεφ.2 Ρεύμα",krou:"Κεφ.2 Ωμ",aer:"Κεφ.3 Ισχύς",thm:"Κεφ.4 Ταλαντώσεις",fld:"Κεφ.5 Κύματα"};
- const drawMapTo=(cv,big)=>{const x=cv.getContext("2d"),W=cv.width,Hh=cv.height,c=get(),zr=SP?[-66,2]:[-66,66],X=v=>(v+95)/190*W,Z=v=>(v-zr[0])/(zr[1]-zr[0])*Hh,k=big?1.35:1;
+ const drawMapTo=(cv,big,noPl)=>{const x=cv.getContext("2d"),W=cv.width,Hh=cv.height,c=get(),zr=SP?[-66,2]:[-66,66],X=v=>(v+95)/190*W,Z=v=>(v-zr[0])/(zr[1]-zr[0])*Hh,k=big?1.35:1;
   x.clearRect(0,0,W,Hh);x.fillStyle="#08182a";x.fillRect(0,0,W,Hh);
   if(!SP){x.fillStyle="#2f7aa6";x.fillRect(0,Z(-36),W,Z(-28)-Z(-36));x.fillStyle="#3a4660";x.fillRect(0,Z(-3.5),W,Z(3.5)-Z(-3.5));[-32,32].forEach(v=>x.fillRect(X(v-3.5),0,X(v+3.5)-X(v-3.5),Hh));x.beginPath();x.arc(X(0),Z(0),Math.min(W,Hh)*.07,0,7);x.fill()}
   if(!SP){x.fillStyle="#3b3a2a";x.fillRect(X(-105),Z(-27),X(-35)-X(-105),Z(3)-Z(-27));x.fillStyle="#2a4a34";x.fillRect(X(38),Z(12),X(100)-X(38),Z(56)-Z(12));x.fillStyle="#2f7aa6";x.beginPath();x.arc(X(70),Z(34),Math.min(W,Hh)*.045,0,7);x.fill();
@@ -303,8 +305,14 @@ const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
    gens.forEach(G=>{const on=gOn(c,G.w),gx=X(G.gx),gz=Z(G.gz);x.beginPath();x.arc(gx,gz,15*k,0,7);x.fillStyle=on?"#ffe27a":"#1b2a40";x.fill();x.lineWidth=3;x.strokeStyle=on?"#fff":"#ff8fc4";x.stroke();x.font=Math.round(19*k)+"px system-ui";x.fillStyle=on?"#2a2000":"#ff8fc4";x.fillText("⚡",gx,gz+1)});
    let nxt=true;[["okk",-34.6,30,-75,3.5],["krou",30,105,-75,3.5],["aer",-105,105,3.5,75]].forEach(([w,xa,xb,za,zb])=>{if(isOpen(c,w))return;const al=nxt?.55:.9;nxt=false;const fx0=X(xa),fy0=Z(Math.max(za,-66)),fw=X(xb)-fx0,fh=Z(Math.min(zb,66))-fy0;x.fillStyle="rgba(6,16,30,"+al+")";x.fillRect(fx0,fy0,fw,fh);let sd=w.length*13+5;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let q=0;q<26;q++){const cx=fx0+rr()*fw,cy=fy0+rr()*fh,rad=(26+rr()*46)*k,gr=x.createRadialGradient(cx,cy,0,cx,cy,rad);gr.addColorStop(0,"rgba(120,150,190,"+(al*.28)+")");gr.addColorStop(1,"rgba(120,150,190,0)");x.fillStyle=gr;x.fillRect(cx-rad,cy-rad,rad*2,rad*2)}x.font="700 "+Math.round(30*k)+"px system-ui";x.fillStyle="rgba(210,225,245,"+(al>.7?.35:.8)+")";x.fillText("?",fx0+fw/2,fy0+fh/2)})}
   if(!SP){x.font=Math.round(40*k)+"px system-ui";x.fillText(c.launched?"✨":"🚀",X(PAD[0]),Z(PAD[1]));}
-  const px=X(pl.x),pz=Z(pl.z);x.save();x.translate(px,pz);x.rotate(-(pl.ry||0)+Math.PI);x.beginPath();x.moveTo(0,-17*k);x.lineTo(12*k,12*k);x.lineTo(0,6*k);x.lineTo(-12*k,12*k);x.closePath();x.fillStyle="#ff5ca8";x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke();x.restore()};
- let bigc=null;const drawMap=()=>{drawMapTo(mp,false);if(bigc&&bigc.isConnected)drawMapTo(bigc,true)};
+  if(noPl)return;const px=X(pl.x),pz=Z(pl.z);x.save();x.translate(px,pz);x.rotate(-(pl.ry||0)+Math.PI);x.beginPath();x.moveTo(0,-17*k);x.lineTo(12*k,12*k);x.lineTo(0,6*k);x.lineTo(-12*k,12*k);x.closePath();x.fillStyle="#ff5ca8";x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke();x.restore()};
+ let bigc=null,mdirty=true;const mcv=document.createElement("canvas"),MZ=SP?[-66,2]:[-66,66];
+ const drawMini=()=>{if(mdirty){mcv.width=760;mcv.height=Math.round(760*(MZ[1]-MZ[0])/190);drawMapTo(mcv,false,true);mdirty=false}
+  const x=mp.getContext("2d"),D=mp.width,half=58*4;x.clearRect(0,0,D,D);x.save();x.beginPath();x.arc(D/2,D/2,D/2-3,0,7);x.clip();x.fillStyle="#08182a";x.fillRect(0,0,D,D);
+  const sx=(pl.x+95)/190*mcv.width,sy=(pl.z-MZ[0])/(MZ[1]-MZ[0])*mcv.height;x.drawImage(mcv,sx-half,sy-half,half*2,half*2,0,0,D,D);x.restore();
+  x.lineWidth=6;x.strokeStyle="#ffffffd9";x.beginPath();x.arc(D/2,D/2,D/2-3,0,7);x.stroke();
+  x.save();x.translate(D/2,D/2);x.rotate(-(pl.ry||0)+Math.PI);x.beginPath();x.moveTo(0,-17);x.lineTo(12,12);x.lineTo(0,6);x.lineTo(-12,12);x.closePath();x.fillStyle="#ff5ca8";x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke();x.restore()};
+ const drawMap=()=>{drawMini();if(bigc&&bigc.isConnected)drawMapTo(bigc,true)};
  mp.style.pointerEvents="auto";mp.onclick=()=>{if(root.querySelector("#cbig"))return;const o=document.createElement("div");o.id="cbig";o.style.cssText="position:absolute;inset:0;z-index:8;background:#04101fee;display:grid;place-items:center;padding:10px";
   o.innerHTML='<div style="text-align:center;color:#fff;font-weight:700;width:100%"><canvas style="width:min(94vw,calc(76vh*1.46));aspect-ratio:1.46;border-radius:14px;border:2px solid #ffffff33"></canvas><div style="font-size:13px;margin-top:8px;opacity:.9">🟡 αναμμένο &nbsp; ⚪ έτοιμο &nbsp; ⚫ κλειδωμένο &nbsp; ⚡ γεννήτρια &nbsp; ➤ εσύ</div><div style="font-size:10px;opacity:.55;margin-top:4px">Μοντέλα και ήχοι: Kenney.nl, Quaternius (CC0)</div><button style="margin-top:8px;background:#ff5ca8;border:0;color:#2a0b1a;font:inherit;font-weight:800;border-radius:12px;padding:9px 22px">Κλείσιμο</button></div>';
   root.appendChild(o);bigc=o.querySelector("canvas");bigc.width=876;bigc.height=600;drawMapTo(bigc,true);o.onclick=()=>{o.remove();bigc=null}};
@@ -317,14 +325,15 @@ const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
  function frame(){if(!C||C.root!==root)return;requestAnimationFrame(frame);
   const w=root.clientWidth,h=root.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const dt=Math.min(ck.getDelta(),.05);let ix=jy.x,iz=jy.y;if(key.a||key.arrowleft)ix-=1;if(key.d||key.arrowright)ix+=1;if(key.w||key.arrowup)iz-=1;if(key.s||key.arrowdown)iz+=1;
-  const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L}const busy=!!document.getElementById("cm");const sp=busy?0:(L>.12?1:0);
+  if(key[" "]){jreq=true;delete key[" "]}const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L}const busy=!!document.getElementById("cm");const sp=busy?0:(L>.12?1:0);
   const run=Math.min(1,L);pl.vx=ix*8.5*sp;pl.vz=iz*8.5*sp;
   if(sp){pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;const a=Math.atan2(ix,iz);let d=a-pl.ry;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;pl.ry+=d*Math.min(1,dt*12)}
   solids.forEach(s=>{const dx=pl.x-s[0],dz=pl.z-s[1],d=Math.hypot(dx,dz),r=s[2]+.9;if(d<r&&d>0){pl.x=s[0]+dx/d*r;pl.z=s[1]+dz/d*r}});
   if(!SP&&Math.abs(pl.z+32)<3.7&&Math.abs(Math.abs(pl.x)-32)>4){pl.z=pl.z<-32?-35.7:-28.3}
   if(!SP){const c3=get();let hit=0;if(!isOpen(c3,"okk")){if(pl.x>-35){pl.x=-35;hit=1}}else if(!isOpen(c3,"krou")){if(pl.x>29.5){pl.x=29.5;hit=1}}if(!isOpen(c3,"aer")&&pl.z>3){pl.z=3;hit=1}if(hit&&performance.now()-(C.bt||0)>3500){C.bt=performance.now();toast("🔒 Εκεί δεν έχει ρεύμα ακόμα. Ενεργοποίησε πρώτα τη γεννήτρια του δρόμου!")}}
   if(SP){pl.x=Math.max(-70,Math.min(70,pl.x));pl.z=Math.max(-52,Math.min(7,pl.z))}else{pl.x=Math.max(-105,Math.min(105,pl.x));pl.z=Math.max(-75,Math.min(75,pl.z))}
-  if(bot){bot.obj.position.set(pl.x,0,pl.z);bot.obj.rotation.y=pl.ry;bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
+  if(jreq&&pl.y===0&&!busy){pl.vy=9.6;if(bot)bot.play("Jump",true);snd("usel",.45,1.5)}jreq=false;pl.vy-=24*dt;pl.y=Math.max(0,pl.y+pl.vy*dt);if(pl.y===0&&pl.vy<0)pl.vy=0;
+  if(bot){bot.obj.position.set(pl.x,pl.y,pl.z);bot.obj.rotation.y=pl.ry;if(pl.y===0&&!C.jp)bot.play(sp?(run>.8?"Running":"Walking"):"Idle");bot.mx.update(dt)}
   sx+=(pl.x-sx)*Math.min(1,dt*5);sz+=(pl.z-sz)*Math.min(1,dt*5);const ls=w>h,ly=C.lk||0,kz=Math.max(0,Math.min(1,(36-Math.hypot(sx-PAD[0],sz-PAD[1]))/18));cam.position.set(sx,(ls?15:19)+ly*.35+kz*20,sz+(ls?17:22)+kz*14);cam.lookAt(sx,ly*.55+kz*17,sz-2);labs.forEach(l=>l.visible=kz<.05);
   if(C.launching){const L=C.launching;L.t+=dt;const v=Math.max(0,L.t-1.2);rg.position.y=.5+v*v*9;flame.material.opacity=Math.min(1,L.t/.8);rg.rotation.y=Math.sin(L.t*40)*.01*Math.min(1,L.t);C.lk=rg.position.y;if(L.t>6.5){const c=get();c.launched=1;put(c);C.launching=null;C.lk=0;rg.position.y=.5;flame.material.opacity=0;rk();C.nk=null;cityClose();cityOpen("space");setTimeout(()=>{snd("field",.6);toast("🛰️ Καλώς ήρθες στον Διαστημικό Σταθμό!")},700);return}}
   npcs.forEach(N=>{if(N.rb){const nr=Math.hypot(pl.x-N.x,pl.z-N.z)<8;if(nr){N.rb.play("Idle");N.rb.obj.rotation.y=Math.atan2(pl.x-N.x,pl.z-N.z)}else{const tg=N.path[N.pi],dx=tg[0]-N.x,dz=tg[1]-N.z,dd=Math.hypot(dx,dz);if(dd<.4)N.pi=1-N.pi;else{N.x+=dx/dd*2.2*dt;N.z+=dz/dd*2.2*dt;N.rb.obj.rotation.y=Math.atan2(dx,dz);N.rb.play("Walk")}}N.rb.obj.position.set(N.x,0,N.z);N.rb.mx.update(dt)}if(N.obj){N.obj.rotation.y=Math.atan2(pl.x-N.x,pl.z-N.z);N.obj.position.y=Math.sin(performance.now()/700+N.x)*.12+.12}});ambUpdate(SP,pl,gens,get());
@@ -338,9 +347,9 @@ const mp=root.querySelector("#cmap");mp.width=640;mp.height=SP?170:270;
     else if(s<need){tx="🔒 Ο Βολτ δεν είναι έτοιμος";hn="Κέρδισε "+need+"★ στο κεφάλαιο «"+DIST.find(d=>d[0]===best.w)[1]+"» για να μάθει."}
     else{ok=true;tx="⚡ Άνοιξε τον γενικό";hn=PZ[best.w][best.k].t}
     near={H:best,ok};cgo.textContent=tx;cgo.disabled=!ok;cgo.style.opacity=ok?1:.55;chn.textContent=hn;cac.style.display="block"}}
-  rt.style.display=(w<h)?"block":"none";if(++mfc%8===1)drawMap();
+  rt.style.display=(w<h)?"block":"none";if(++mfc%3===1)drawMap();
   R.render(sc,cam)}
- C={root,R,kd,ku,nk:null,refresh:()=>{refresh();C.nk=null;drawMap()},fl};requestAnimationFrame(frame);
+ C={root,R,kd,ku,nk:null,refresh:()=>{refresh();C.nk=null;mdirty=true;drawMap()},fl};requestAnimationFrame(frame);
  if(got.length)setTimeout(()=>{try{toast("🎒 Νέα εξαρτήματα στο κιτ: "+got.length)}catch(e){}},900);
  window.__city={pl,houses,npcs,get:()=>C};
 }
