@@ -245,10 +245,10 @@ function cityOpen(world){
    {k:"mc",sc:"refr",t:"Σταθμός Διάθλασης",story:"Μια ακτίνα φωτός περνά από τον αέρα στο γυάλινο κράνος του αστροναύτη. Τι παθαίνει;",opts:[["Αλλάζει κατεύθυνση, δηλαδή διαθλάται",1],["Μένει πάντα ευθεία χωρίς καμία αλλαγή",0],["Σταματά και δεν περνά καθόλου",0],["Γίνεται ήχος",0]],why:"Όταν το φως αλλάζει υλικό, αλλάζει κατεύθυνση. Αυτό λέγεται διάθλαση."},
    {k:"mc",sc:"sat",cap:"384.000 → 55.000.000 km",t:"Σταθμός Ραδιοφώνου",story:"Ο Άρης στην πιο κοντινή του θέση απέχει από τη Γη περίπου 54.000.000 km. Το φως κάνει 300.000 km το δευτερόλεπτο. Πόση ώρα θέλει περίπου το σήμα;",opts:[["Περίπου 3 λεπτά",1],["Περίπου 3 δευτερόλεπτα",0],["Περίπου 3 ώρες",0],["Αμέσως, σε 0 s",0]],why:"t = 54.000.000 / 300.000 = 180 s, δηλαδή περίπου 3 λεπτά."},
    {k:"mc",sc:"sat",cap:"12 λεπτά",t:"Το Rover του Άρη",story:"Ένα σήμα από τον Άρη φτάνει στη Γη σε 12 λεπτά, δηλαδή 720 s. Πόση είναι η απόσταση, αν το φως κάνει 300.000 km το δευτερόλεπτο;",opts:[["216.000.000 km",1],["2.160.000 km",0],["3.600.000 km",0],["360.000 km",0]],why:"Απόσταση = ταχύτητα · χρόνος = 300.000 · 720 = 216.000.000 km."}];
-   const AP=[[-34,-10,"roverb",5],[-18,-26,"antenna",6],[18,-26,"solarp",5],[34,-10,"radar",5],[0,-30,"dome",7],[0,-46,"rovera",9]];
+   const AP=[[-34,-10,"roverb",5],[-18,-26,"antenna",6],[18,-26,"solarp",5],[34,-10,"radar",5],[0,-30,"dome",7],[0,-46,"curiosity",9]];
    AP.forEach(([x,z,nm,sz],i)=>{const id="mars"+(i+1),fin=i===5;benches.push({id,sat:1,fin,ic:"🔴",lb:fin?"🚙 Οδήγησε το rover":"🔬 Ερεύνησε τον σταθμό",prev:i?"mars"+i:"",msg:fin?"🔴 Η αποστολή στον Άρη ολοκληρώθηκε!":"🔴 Σταθμός ολοκληρώθηκε ("+(i+1)+"/5)",x,z,ry:0,m:AQ[i]});const S={id,g:null,b:null};SATS.push(S);
     xput(nm,x,z,i*1.1,sz,{max:1,y:0}).then(g=>{if(!g)return;const b=new T.Mesh(new T.SphereGeometry(.4,10,8),new T.MeshBasicMaterial({color:0xff4f4f}));b.position.set(0,sz+1.6,0);g.add(b);S.g=g;S.b=b})});
-   xput("astro",-8,-6,.6,2.4);xput("astro",8,-6,-.6,2.4);[[-52,-20],[48,-34],[-44,-42],[58,-10],[-60,-6],[30,-44]].forEach(([x,z],i)=>{xput("rock",x,z,i,5+i%3,{max:1});solids.push([x,z,2.2])})}
+   xput("lander",12,-8,-.5,5);solids.push([12,-8,2]);xput("astro",-8,-6,.6,2.4);xput("astro",-4,-4,-.6,2.4);[[-52,-20],[48,-34],[-44,-42],[58,-10],[-60,-6],[30,-44]].forEach(([x,z],i)=>{xput("rock",x,z,i,5+i%3,{max:1});solids.push([x,z,2.2])})}
   /* Πόλη του Φωτός: ουράνιο τόξο, πρίσματα, καθρέφτες */
   if(LT){hemi.color.set(0xffe6b0);moon.color.set(0xffd27a);
    const sun=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.9,fog:false,color:0xffd27a}));sun.scale.set(150,150,1);sun.position.set(0,70,-150);sc.add(sun);
@@ -543,7 +543,7 @@ function solarMap(){if(!C||document.getElementById("csol"))return;const T=RB3.T,
   {id:"mars",n:"🔴 Άρης",w:"mars",ok:()=>!!get().lit.moon5,t:"Ο Άρης κάνει μια τροχιά γύρω από τον Ήλιο σε 687 ημέρες. Το φως του Ήλιου θέλει περίπου 13 λεπτά να φτάσει εκεί."}];
  const grp={},mk=(id,g,sz)=>{const m=g.scene.clone(true),b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3()),ce=b.getCenter(new T.Vector3()),h=new T.Group();m.position.sub(ce);h.add(m);h.scale.setScalar(sz/Math.max(s.x,s.y,s.z));const w=new T.Group();w.add(h);S.add(w);grp[id]=w;return w};
  const ER=14,MR_=22;S.add(lineOf(ER,0x5aa7ff),lineOf(MR_,0xff7a4a));
- const mars=new T.Mesh(new T.SphereGeometry(1.1,20,14),new T.MeshStandardMaterial({color:0xc4552f,roughness:.9}));S.add(mars);grp.mars=mars;
+ const mars=new T.Group();S.add(mars);grp.mars=mars;RB3.gltf("city/ext/marsp.glb").then(g=>{if(dead)return;const m=g.scene.clone(true),b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3()),ce=b.getCenter(new T.Vector3());m.position.sub(ce);const h=new T.Group();h.add(m);h.scale.setScalar(2.2/Math.max(s.x,s.y,s.z));mars.add(h)});
  const earthG=new T.Group();S.add(earthG);const mr1=lineOf(2.6,0x888888),mr2=lineOf(3.6,0x888888);
  Promise.all(ES.map(e=>RB3.gltf(e[1]))).then(gs=>{if(dead)return;ES.forEach((e,i)=>{const w=mk(e[0],gs[i],e[2]);S.remove(w);earthG.add(w)});grp.earth.position.set(0,0,0);const m1=mr1.clone(),m2=mr2.clone();earthG.add(m1,m2)});
  let dead=false,t=0,foc=null,tg=new T.Vector3(),cp=new T.Vector3(0,34,32),sel=null,drag=0,lx=0,yaw=0;
