@@ -38,7 +38,7 @@ function garStart(){
  const man=()=>{const h=d.querySelector(".pv");if(!h)return;h.classList.remove("on");h.innerHTML="";g3Drv(h)};
  function render(){
   const p=pget(),o={...DRD,...(p.dr||{})};
-  const T=["Το αμάξι σου","Ο οδηγός σου","Το όνομα στους αγώνες","Έτοιμη η ομάδα!"][i];
+  const T=["Το ρομπότ σου","Ο οδηγός σου","Το όνομα στους αγώνες","Έτοιμη η ομάδα!"][i];
   let body="";
   if(i===0)body=`<div class="gl">ΧΡΩΜΑ</div>${sw(COLS.map(c=>[c[0],c[1],c[3]]),p.col,"data-col")}<div class="gl">ΤΥΧΕΡΟΣ ΑΡΙΘΜΟΣ</div><div class="gnum"><button data-n="-1" aria-label="πιο κάτω">−</button><input id="gnum" inputmode="numeric" maxlength="2" value="${esc(carNum())}" aria-label="Τυχερός αριθμός"><button data-n="1" aria-label="πιο πάνω">+</button></div>`;
   else if(i===1)body=`<div class="gl">ΜΑΛΛΙΑ</div><div class="chips">${DRH.map(z=>`<button class="chip${o.h===z[0]?" on":""}" data-h="${z[0]}">${z[1]}</button>`).join("")}</div><div style="height:12px"></div>${sw(DRHC.map(c=>[c,c]),o.hc,"data-hc")}<div class="gl">ΔΕΡΜΑ</div>${sw(DRSK.map(c=>[c,c]),o.sk,"data-sk")}<div class="gl">ΣΤΟΛΗ</div>${sw(DRSU.filter(z=>!z[1]).map(z=>[z[0],z[0]]),o.su,"data-su")}<div class="gl">ΚΡΑΝΟΣ</div><div class="chips">${DRHE.filter(z=>!z[2]).map(z=>`<button class="chip${o.he===z[0]?" on":""}" data-he="${z[0]}">${z[1]}</button>`).join("")}</div>`;

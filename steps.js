@@ -2,7 +2,7 @@
 (function(){
 const S5=[
  ["t","⚡","Κάνε το πρώτο τεστ",()=>!!st.get("ftd:"+P.code,0)||Object.keys(prog()).length>0,()=>firstTest()],
- ["g","🚗","Φτιάξε την ομάδα σου",()=>!!(pget().nick&&pget().dr),()=>garStart()],
+ ["g","🤖","Φτιάξε την ομάδα σου",()=>!!(pget().nick&&pget().dr),()=>garStart()],
  ["d","🔥","Ξεκίνα το Strike σου",()=>!!dget().last,()=>dailyRound()],
  ["q","🚩","Πέρνα ένα σημείο ελέγχου",()=>Object.values(st.get("quest:"+P.code,{})).some(c=>c&&c.s&&c.s[0]>=2),()=>quest()],
  ["f","🤝","Πρόσθεσε έναν φίλο",()=>{const d=frLoad();return!!(d&&d.friends&&d.friends.length)},()=>friendsScreen()]];

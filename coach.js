@@ -9,7 +9,7 @@ const short=t=>String(t).replace(/^Κεφ\.\s*\d+\s*·\s*/,"");
 /* ---- Βοηθός ---- */
 mascotPick=function(newb,nx){
  const x=dget(),t=x.last===ymd(),al=dailyAlive(x),due=dueCount(),mc=mlist().length,w=weak();
- if(!pget().dr)return{m:"Γεια! Φτιάξε πρώτα την ομάδα σου.",btn:"🚗 Πάμε",act:"gar",key:""};
+ if(!pget().dr)return{m:"Γεια! Φτιάξε πρώτα την ομάδα σου.",btn:"🤖 Πάμε",act:"gar",key:""};
  if(newb)return{m:"Πάτα «Ξεκίνα» για το πρώτο σου τεστ.",btn:"",act:"",key:""};
  let hid=false;const C=[];
  if(!t&&al>0)C.push({k:"st",m:`Strike ${al} ${al===1?"μέρας":"ημερών"}. Ένας γύρος και το κρατάς.`,btn:"▶ Ημερήσιος",act:"dr"});
