@@ -22,7 +22,7 @@ function where(){
  const pov=document.getElementById("pov");
  if(pov){const h=pov.querySelector("h2");return h&&/ρομπότ μου/i.test(h.textContent)?["gar",h]:["",null]}
  const h=$.querySelector("h1"),t=h?h.textContent:"",top=$.querySelector(".top");
- const k=$.querySelector(".whero")?"world":/^Αποστολή/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Η λίγκα μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":"";
+ const k=$.querySelector(".whero")?"world":/^Αρχηγοί/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Η λίγκα μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":"";
  return[k,h&&k?h:null]}
 function check(){
  try{if(!P||document.getElementById("gar")||document.getElementById("tour"))return;

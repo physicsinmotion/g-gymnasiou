@@ -53,7 +53,7 @@ const ICO=k=>k[0]==="w"?"🪢":k[0]==="b"?"🔋":k[0]==="r"?"〰️":"🛡️";
 const ik=(t,v)=>t+String(v).replace(".","_");
 const ORDER=["bol","okk","krou","aer"],NEXT=w=>ORDER[ORDER.indexOf(w)+1];
 const gOn=(c,w)=>/^(thm|fld|lg\d)$/.test(w)?!!c.lit["gen_"+w]:!!(c.lit["gen_"+w]||c.launched||(NEXT(w)&&Object.keys(c.lit).some(k=>k.indexOf("gen_")!==0&&k.indexOf(NEXT(w))===0)));
-const isOpen=(c,w)=>{const i=ORDER.indexOf(w);return i<=0||gOn(c,ORDER[i-1])};
+const isOpen=(c,w)=>{const i=ORDER.indexOf(w);if(window.__spawnW&&ORDER.indexOf(window.__spawnW)>=i)return true;return i<=0||gOn(c,ORDER[i-1])};
 const GM={
 thm:{k:"mc",sc:"gen",cap:"N = 10 ταλαντώσεις · t = 5 s",t:"Γεννήτρια: Κεφ.4 Ταλαντώσεις",story:"Ένα εκκρεμές κάνει 10 πλήρεις ταλαντώσεις σε 5 s. Ποια είναι η περίοδός του;",opts:[["0,5 s",1],["2 s",0],["5 s",0],["50 s",0]],why:"Η περίοδος είναι T = t/N = 5 s / 10 = 0,5 s."},
 fld:{k:"mc",sc:"gen",cap:"λ = 3 m · f = 10 Hz",t:"Γεννήτρια: Κεφ.5 Κύματα",story:"Ένα κύμα έχει μήκος κύματος 3 m και συχνότητα 10 Hz. Ποια είναι η ταχύτητά του;",opts:[["0,3 m/s",0],["13 m/s",0],["30 m/s",1],["3 m/s",0]],why:"υ = λ·f = 3 m · 10 Hz = 30 m/s."},
@@ -68,7 +68,7 @@ function grants(c){/* νέα αστέρια στο κεφάλαιο ⇒ εξαρ
  const pr=prog();let g=[];const POOL={okk:["b","b","w"],krou:["r","r","w"],aer:["f","f","w"],bol:["w","b"],thm:["w","r"],fld:["w","f"]};
  DIST.forEach(d=>{const s=pr[d[0]]?pr[d[0]].stars||0:0,old=c.seen[d[0]]||0;if(s>old){for(let i=old;i<s;i++){(POOL[d[0]]||["w"]).slice(0,2).forEach(t=>{const arr=t==="b"?BAT:t==="r"?RES:t==="f"?FUS:[0];const v=arr[Math.floor(Math.random()*arr.length)];const id=t==="w"?"w":ik(t,v);c.inv[id]=(c.inv[id]||0)+1;g.push(id)})}c.seen[d[0]]=s}});
  return g}
-const stars=w=>{const p=prog()[/^lg\d$/.test(w)?"lgt":w];return p?p.stars||0:0};
+const LGS={lg1:"lgt:dd",lg2:"lgt:an",lg3:"lgt:di"};const stars=w=>{const a=prog(),p=a[LGS[w]?"lgt":w],q=LGS[w]&&a[LGS[w]];return Math.max(p?p.stars||0:0,q?q.stars||0:0)};
 /* ---------- CSS ---------- */
 (function(){if(document.getElementById("citycss"))return;const s=document.createElement("style");s.id="citycss";s.textContent=`
 #cityv{position:fixed;inset:0;z-index:900;background:#04101f;touch-action:none;overflow:hidden}
@@ -440,7 +440,7 @@ function cityOpen(world){try{unlockLoad()}catch(e){}
   rk();root.querySelector("#ctx").textContent=n+"/"+tot;root.querySelector("#cpb").style.width=(f*100)+"%"};
  refresh();
  /* ρομπότ */
- const pl={x:SP?0:-62,z:2,y:0,vy:0,jc:0,vx:0,vz:0,ry:0};let jreq=false;let bot=null;
+ const pl={x:({thm:-34,fld:34,lg1:-62,lg2:0,lg3:62,okk:0,krou:62})[window.__spawnW]??(SP?0:-62),z:2,y:0,vy:0,jc:0,vx:0,vz:0,ry:0};let jreq=false;let bot=null;
  const fl=new T.PointLight(0xfff0c0,70,26,1.6);fl.position.set(0,3.5,1.5);
  const SKID=SKINS[get().skin]?get().skin:"volt",SKN=SKINS[SKID];if(SKID!=="volt")RB3.MODELS[SKID]=RB3.MODELS[SKID]||{url:SKN.url,tint:[],idle:"Idle",tap:[],alias:SKAL};
  RB3.robot(SKID,carC()).then(r=>{if(!C||C.root!==root)return;bot=r;r.obj.scale.setScalar(SKN.sc);r.obj.rotation.y=pl.ry;sc.add(r.obj);r.obj.add(fl);fl.position.set(0,3.2/SKN.sc,1.8/SKN.sc);const l=root.querySelector("#cld");if(l)l.remove()}).catch(()=>{const l=root.querySelector("#cld");if(l)l.textContent="Δεν φόρτωσε ο Βολτ."});
@@ -703,14 +703,14 @@ function solarMap(){if(!C||document.getElementById("csol"))return;const T=RB3.T,
  const BH={g:null},AST=[],AV=2.13/26.5;
  const BD=[{id:"earth",n:"🌍 Γη",w:undefined,ok:()=>true,t:SYS[2].t},
   {id:"iss",n:"🛰️ ISS",w:"space",ok:()=>(!!get().launched&&TO("iss"))||DEVOPEN,t:"Ο Διαστημικός Σταθμός γυρίζει γύρω από τη Γη. Μία τροχιά διαρκεί περίπου 90 λεπτά."},
-  {id:"moon",n:"🌙 Σελήνη",w:"moon",ok:()=>(!!get().lit.hubble&&TO("moon"))||DEVOPEN,t:"Η Σελήνη γυρίζει γύρω από τη Γη σε περίπου 27 ημέρες. Το φως της φτάνει στη Γη σε 1,3 s."},
-  {id:"mars",n:"🔴 Άρης",w:"mars",ok:()=>(!!get().lit.moon5&&TO("mars"))||DEVOPEN,t:SYS[3].t},
-  {id:"jup",n:"♃ Δίας",w:"jup",ok:()=>(!!get().lit.mars6&&TO("jup"))||DEVOPEN,t:SYS[4].t},
-  {id:"sat",n:"♄ Κρόνος",w:"sat",ok:()=>(!!get().lit.jup5&&TO("sat"))||DEVOPEN,t:SYS[5].t},
+  {id:"moon",n:"🌙 Σελήνη",w:"moon",ok:()=>((!!get().lit.hubble||(window.w4Planet&&w4Planet("moon")))&&TO("moon"))||DEVOPEN,t:"Η Σελήνη γυρίζει γύρω από τη Γη σε περίπου 27 ημέρες. Το φως της φτάνει στη Γη σε 1,3 s."},
+  {id:"mars",n:"🔴 Άρης",w:"mars",ok:()=>((!!get().lit.moon5||(window.w4Planet&&w4Planet("mars")))&&TO("mars"))||DEVOPEN,t:SYS[3].t},
+  {id:"jup",n:"♃ Δίας",w:"jup",ok:()=>((!!get().lit.mars6||(window.w4Planet&&w4Planet("jup")))&&TO("jup"))||DEVOPEN,t:SYS[4].t},
+  {id:"sat",n:"♄ Κρόνος",w:"sat",ok:()=>((!!get().lit.jup5||(window.w4Planet&&w4Planet("sat")))&&TO("sat"))||DEVOPEN,t:SYS[5].t},
   {id:"sun",n:"☀️ Ήλιος",ok:()=>false,t:"Ο Ήλιος είναι το άστρο μας. Το φως του φτάνει στη Γη σε περίπου 8 λεπτά.",soon:1},
   ...[0,1,6,7,8].map(i=>({id:SYS[i].id,n:SYS[i].n,ok:()=>false,t:SYS[i].t,soon:1})),
   {id:"ast",n:"☄️ Αστεροειδείς",ok:()=>false,t:"Βράχοι που γυρίζουν γύρω από τον Ήλιο.",soon:1},
-  {id:"bh",n:"🕳️ Μαύρη τρύπα",w:"bh",ok:()=>(!!get().lit.sat5&&TO("bh"))||DEVOPEN,t:"Η τελική δοκιμασία! Η βαρύτητά της είναι τόσο ισχυρή που ούτε το φως ξεφεύγει. Ανοίγει όταν ολοκληρώσεις τον Κρόνο."}];
+  {id:"bh",n:"🕳️ Μαύρη τρύπα",w:"bh",ok:()=>((!!get().lit.sat5||(window.w4Planet&&w4Planet("bh")))&&TO("bh"))||DEVOPEN,t:"Η τελική δοκιμασία! Η βαρύτητά της είναι τόσο ισχυρή που ούτε το φως ξεφεύγει. Ανοίγει όταν ολοκληρώσεις τον Κρόνο."}];
  let dead=false,t=0,foc=null,tg=new T.Vector3(),cp=new T.Vector3(0,60,60),sel=null,yaw=0,zm=1.15;
  const inf=o.querySelector("#csi"),go=o.querySelector("#csg"),bt=o.querySelector("#csb");
  const pickB=b=>{sel=b;foc=b.id;inf.innerHTML=cardH(b);{const x=inf.querySelector("#csc");if(x)x.onclick=e=>{e.stopPropagation();snd("tap",.3);inf.innerHTML=""}}const ok=b.ok&&b.ok();go.style.display="block";go.textContent=b.final?(get().lit.sat5?"🕳️ Η δοκιμασία έρχεται σύντομα":"🔒 Τελειώστε πρώτα τον Κρόνο"):b.soon?"🔒 Σύντομα νέα αποστολή":ok?(b.id==="earth"?"Πήγαινε στην πόλη":"Πήγαινε εκεί")+" ›":"🔒 Δεν έχει ανοίξει ακόμα"};
@@ -745,7 +745,7 @@ function talk(N){if(!C)return;if(N.name==="Στατικός"&&!C.root.classList.
  const AV={"Νόα":"👩‍🚀","Ορέστης":"🧑‍🚀","Στατικός":"⚡","Φωτεινή":"🔦","Θάνος":"🧑‍🔬","Ηλιάνα":"👩‍🚀","Νίκος":"👨‍🚀","Ζωή":"👩‍🔬","Αλέξης":"👨‍🚀"},av=N.bot?"🤖":(AV[N.name]||"🧑‍🚀");
  const show=()=>{o.innerHTML='<div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:34px;line-height:1;animation:cbob .7s infinite;flex:none;background:#0a2a2a;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center">'+av+'</div><div style="flex:1"><b style="color:#ffe27a">'+N.name+'</b><div id="cttx" style="margin:4px 0 8px;min-height:40px"></div><button style="background:#ff5ca8;border:0;color:#2a0b1a;font:inherit;font-weight:800;border-radius:12px;padding:8px 18px">'+(i<N.lines.length-1?pick(["Επόμενο ›","Και μετά; ›","Πες μου κι άλλα ›"]):pick(["Κατάλαβα! 👍","Πάμε! 🚀","Τέλεια! ✨"]))+'</button></div></div>';const tx=o.querySelector("#cttx");typeIn(tx,N.lines[i]);o.querySelector("button").onclick=()=>{snd("tap",.4);if(tx._ti){tx._skip();return}if(i<N.lines.length-1){i++;show()}else o.remove()}};show();C.root.appendChild(o);snd("tap",.4)}
 function KK(e){const m=/^Key([A-Z])$/.exec(e.code||"");return m?m[1].toLowerCase():e.key.toLowerCase()}
-function cityClose(){if(!C)return;try{if(AMB){AMB.hum.pause();AMB.AC.close()}}catch(e){}AMB=null;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null}
+function cityClose(){if(!C)return;try{if(AMB){AMB.hum.pause();AMB.AC.close()}}catch(e){}AMB=null;const m=document.getElementById("cm");if(m)m.remove();removeEventListener("keydown",C.kd);removeEventListener("keyup",C.ku);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{C.R.dispose();C.R.forceContextLoss&&C.R.forceContextLoss()}catch(e){}C.root.remove();C=null;if(window.onCityClose)onCityClose()}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0e403cf0;color:#fff;border:1.5px solid var(--glow);border-radius:14px;padding:10px 14px;z-index:960;font-weight:700";(C&&C.root||document.body).appendChild(d);setTimeout(()=>d.remove(),2600)}
 /* ---------- κιτ ---------- */
 const CRED=[["Telescope","Poly by Google"],["Comet","Poly by Google"],["Black hole","Poly by Google"],["Space Shuttle","Poly by Google"],["Solar System","Jarlan Perez"],["Asteroids","Jarlan Perez"],["Mercury","Jarlan Perez"],["Venus","Jarlan Perez"],["Saturn","Jarlan Perez"],["Alien Computer","sirkitree"],["Jupiter","Jarlan Perez"],["Pluto","Jarlan Perez"],["Mars","Jarlan Perez"],["Moon","Poly by Google"]];
@@ -848,5 +848,5 @@ function mission(H){const m=H.m||PZ[H.w][H.k],c=get();if(c.lit[H.id])return;
    try{st.set("bonus:"+P.code,bonusXP()+15)}catch(e){}
    go.textContent="Συνέχεια ⚡";go.disabled=false;go.onclick=()=>{d.remove();if(C){C.refresh();try{buzz(40)}catch(e){}if(STORY["fin_"+H.id])setTimeout(()=>storyCard("fin_"+H.id),1600);if(H.msg){setTimeout(()=>toast(H.msg),300)}else if(H.sat){const l2=get().lit,nn=["sat1","sat2","sat3","sat4","sat5"].filter(q=>l2[q]).length;setTimeout(()=>toast(H.fin?"🌟 Το Hubble ξαναδουλεύει! Όλα τα σήματα φτάνουν στη Γη.":nn>=5?"🛰️ Και οι 5 δορυφόροι ενεργοί! Πήγαινε στο Hubble.":"🛰️ Δορυφόρος ενεργός ("+nn+"/5)"),300)}else if(H.m){const nx=NEXT(H.w);setTimeout(()=>toast(nx?"💡 Ο δρόμος φωτίστηκε! Άνοιξε νέα περιοχή: "+DIST.find(q=>q[0]===nx)[1]:"💡 Όλοι οι δρόμοι έχουν ρεύμα!"),300)}}}}
   else{go.disabled=true;setTimeout(()=>{if(!done)go.disabled=sel==null},700)}}}
-window.cityToast=toast;window.cityOpen=cityOpen;window.cityClose=cityClose;
+window.CITYX={dev:DEVOPEN,to:TO};window.cityToast=toast;window.cityOpen=cityOpen;window.cityClose=cityClose;
 })();
