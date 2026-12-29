@@ -151,9 +151,9 @@ const cityToast2=t=>{const o=$$("w4ts");if(o)o.remove();const d=document.createE
 /* ---------- κόσμος ---------- */
 function go(w,c,sp){if(sp==="th")return theory(w,c);if(sp==="mis"||sp==="done")return mission4(w,c);test(w,c)}
 function test(w,c){const h=CH[c],L=LEVELS.find(l=>l.id===h.lv);window.W4RET=w.id;if(!h.sub)return start({...L,ch:L.id},null);start({...L,title:"Φως · "+h.n,qs:L.qs.filter(q=>q.sub===h.sub),pk:h.pk,sub:h.sub,numId:h.pk.replace(":","_"),ch:L.id},null)}
-let CITYW=null;
-function mission4(w,c){if(!gl3()){cityToast2("Η συσκευή σου δεν υποστηρίζει 3D");return}CITYW=w.id;window.__spawnW=c;w.open()}
-window.onCityClose=()=>{window.__spawnW=null;const w=CITYW;CITYW=null;if(!w)return;setTimeout(()=>{if(!document.getElementById("cityv")){if(w==="ex")explore();else worldPage(w)}else CITYW=w},0)};
+let CITYW=null,CITYC=null;
+function mission4(w,c){if(!gl3()){cityToast2("Η συσκευή σου δεν υποστηρίζει 3D");return}CITYW=w.id;CITYC=c;window.__spawnW=c;w.open()}
+window.onCityClose=()=>{window.__spawnW=null;const w=CITYW;CITYW=null;if(!w)return;setTimeout(()=>{if(!document.getElementById("cityv")){if(w==="ex")explore();else worldPage(w,CITYC&&!chDone(CITYC)?CITYC:null)}else CITYW=w},0)};
 function worldPage(id,openC){const wi=W4.findIndex(z=>z.id===id),w=W4[wi],cur=openC||curC(w);
  page("hm",`<div class="w4im"><img src="w4/${w.id}.webp" alt=""${wDone(w)?' style="filter:brightness(1.3)"':""}><button class="w4bk" id="w4bk" aria-label="Πίσω στην αρχική">${I.back}</button></div>
  <div class="w4l" style="gap:6px"><h1 style="font-size:28px">${w.n}</h1><p>${wDone(w)?"Τα κατάφερες, όλα έχουν φως! Μπορείς να ξαναπαίξεις ό,τι θέλεις.":w.s}</p></div>

@@ -614,13 +614,13 @@ var done=false,go=function(){if(done)return;done=true;e.classList.add("out");set
 e.addEventListener("pointerdown",go);setTimeout(go,(f&&!rm)?2600:900);})()</script>
 <footer class="cr"><span>Created &amp; developed by <b>Spiros Voikopoulos</b> · 2026</span></footer>
 <link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
-<script src="questions.js"></script><script src="lab.js"></script><script src="city.js"></script><script src="rb3.js"></script>
+<script src="questions.js"></script><script src="lab.js"></script><script src="light.js"></script><script src="city.js"></script><script src="rb3.js"></script>
 <script>
 const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbx7Hygq_YTyH_mAJfXmBu3sbFjU-Zvr5d-Lz8HaFUN9Mz5HhldCXgOuEpkgal7BR64d/exec",RESULTS_KEY="pimD-2026",APPV="pimD-v95";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbx7Hygq_YTyH_mAJfXmBu3sbFjU-Zvr5d-Lz8HaFUN9Mz5HhldCXgOuEpkgal7BR64d/exec",RESULTS_KEY="pimD-2026",APPV="pimD-v96";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimD: για να μη μπλέκονται */
 const SKP="pimD:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
