@@ -208,7 +208,7 @@ bar4();
 /* ---------- Εγώ: λίγκα, φίλοι, ρυθμίσεις εφαρμογής ---------- */
 const _pf=profile;
 profile=function(){_pf.apply(this,arguments);const h=[...$.querySelectorAll(".pgh")][1];if(!h)return;const n=typeof FR!=="undefined"&&FR.d?FR.d.incoming.length:0;
- h.insertAdjacentHTML("beforebegin",`<button class="chb" id="e1" style="background:#0e403c;box-shadow:none"><span>🏆</span><div><b>Λίγκα και μετάλλια</b><small>Η θέση σου αυτή την εβδομάδα</small></div></button><button class="chb" id="e2" style="background:#0e403c;box-shadow:none"><span>🤝</span><div><b>Φίλοι${n?" ("+n+")":""}</b><small>Κοινό σερί με τους φίλους σου</small></div></button>`);
+ h.insertAdjacentHTML("beforebegin",`<button class="chb" id="e1" style="background:#0e403c;box-shadow:none"><span>🏆</span><div><b>League και μετάλλια</b><small>Η θέση σου αυτή την εβδομάδα</small></div></button><button class="chb" id="e2" style="background:#0e403c;box-shadow:none"><span>🤝</span><div><b>Φίλοι${n?" ("+n+")":""}</b><small>Κοινό σερί με τους φίλους σου</small></div></button>`);
  $.insertAdjacentHTML("beforeend",`<button class="prow" id="e3"><span>💬</span><div><b>Ήχοι, μοίρασμα, πρόταση ή πρόβλημα</b><small>Και αξιολόγηση της εφαρμογής</small></div></button><button class="prow" id="e4"><span>ℹ️</span><div><b>Credits</b><small>Ποιοι έφτιαξαν τα 3D μοντέλα</small></div></button>`);
  $$("e1").onclick=()=>leagueScreen();$$("e2").onclick=()=>friendsScreen();$$("e3").onclick=moreSheet;$$("e4").onclick=()=>cityCredits()};
 if(P&&$.querySelector("[data-bar],.tgrid")&&$.querySelector("#hero"))home();
